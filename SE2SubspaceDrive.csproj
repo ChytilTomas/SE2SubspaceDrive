@@ -82,6 +82,16 @@
     <PackageReference Include="Lib.Harmony" Version="2.3.6" />
   </ItemGroup>
 
+  <!-- Runtime files next to the DLL (as Laser Power Transmission does), for builds that ship the output folder: the block
+       content (registers itself, no -projectPaths), sounds, voice warnings and the default settings. Pulsar ignores this
+       file and gets the same files as hub assets. -->
+  <ItemGroup>
+    <None Include="plugin-content/Mod/**" Link="Mod/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="audio/**" Link="audio/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="voice/**" Link="voice/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="warp.json;subspace.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Game assemblies: referenced in place, never copied (Private=false). Add more as needed;
        unused references cost nothing. -->
   <ItemGroup>

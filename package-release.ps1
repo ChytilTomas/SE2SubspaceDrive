@@ -80,7 +80,7 @@ try {
     }
 } finally { $archive.Dispose() }
 $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-Set-Content "$zip.sha256" "$zipHash  $(Split-Path $zip -Leaf)" -Encoding ascii
+[IO.File]::WriteAllText("$zip.sha256", "$zipHash  $(Split-Path $zip -Leaf)`n")   # LF: sha256sum -c reads it on any OS
 Remove-Item $tmp -Recurse -Force
 Write-Host "Commit:  $commit"
 Write-Host "Game:    $gameVersion"
