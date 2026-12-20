@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<PluginData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="GitHubPlugin">
+    <!-- PluginHub-SE2 registration (copy to Plugins/SubspaceDrive.xml in a fork of StarCpt/PluginHub-SE2). Never change Id. -->
+    <Id>2101A776-C244-4E41-A938-0826DB7B3E9A</Id>
+    <RepoId>ChytilTomas/SE2SubspaceDrive</RepoId>
+    <FriendlyName>Subspace Drive</FriendlyName>
+    <Author>Tomáš Chytil</Author>
+    <Tooltip>Three warp levels up to 30,000 m/s, powered by new Subspace Generator blocks. Experimental alpha.</Tooltip>
+    <Description>
+        Subspace Drive adds three warp levels (3,000 / 10,000 / 30,000 m/s) and the Subspace Generator block (2.5 m and 5 m) that stores the Subspace Charge they use. Creative and Survival, single-player only.
+
+        Build a Subspace Generator (Movement > Subspace Drive), let it charge on a powered ship, sit in a cockpit, aim, then hold Numpad 0 through the countdown. Numpad . changes the warp level, Numpad 0 again drops out of warp. Obstacles on the route trigger an automatic emergency stop.
+
+        The block content is included: nothing else to install. Experimental alpha on an Early Access game: back up your worlds first.
+
+        Guide and bug reports: https://github.com/ChytilTomas/SE2SubspaceDrive
+    </Description>
+    <!-- Prefixes of the compiled .cs files: the plugin folders and each root file (tests/ and tools/ are not compiled). -->
+    <SourceDirectories>
+        <Directory>Game/</Directory>
+        <Directory>SE2Core/</Directory>
+        <Directory>ArrivalGate.cs</Directory>
+        <Directory>ArticulationModel.cs</Directory>
+        <Directory>AssemblyInfo.cs</Directory>
+        <Directory>AssemblyMotion.cs</Directory>
+        <Directory>Autotest.cs</Directory>
+        <Directory>CensusModel.cs</Directory>
+        <Directory>ChargePanelModel.cs</Directory>
+        <Directory>Endurance.cs</Directory>
+        <Directory>EngagementControl.cs</Directory>
+        <Directory>FlightControl.cs</Directory>
+        <Directory>GeneratorAccess.cs</Directory>
+        <Directory>GeneratorAudioModel.cs</Directory>
+        <Directory>GlobalUsings.cs</Directory>
+        <Directory>MechanicalTest.cs</Directory>
+        <Directory>Notices.cs</Directory>
+        <Directory>PassengerModel.cs</Directory>
+        <Directory>PluginFiles.cs</Directory>
+        <Directory>PluginKeys.cs</Directory>
+        <Directory>RouteClearance.cs</Directory>
+        <Directory>SubspaceBudget.cs</Directory>
+        <Directory>SubspaceDrivePlugin.cs</Directory>
+        <Directory>SubspaceHudModel.cs</Directory>
+        <Directory>SubspaceLifecycle.cs</Directory>
+        <Directory>SubspacePool.cs</Directory>
+        <Directory>TransitTransaction.cs</Directory>
+        <Directory>Undertow.cs</Directory>
+        <Directory>VoxelCorridor.cs</Directory>
+        <Directory>WarpMotion.cs</Directory>
+    </SourceDirectories>
+    <!-- Runtime files, copied from the repository at the commit below; the plugin receives their paths in LoadAssets. -->
+    <Asset Name="Mod" Path="plugin-content/Mod" />
+    <Asset Name="audio" Path="audio" />
+    <Asset Name="voice" Path="voice" />
+    <Asset Name="subspace.json" Path="subspace.json" />
+    <Asset Name="warp.json" Path="warp.json" />
+    <Commit>0000000000000000000000000000000000000000</Commit>
+</PluginData>

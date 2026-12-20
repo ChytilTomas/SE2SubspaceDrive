@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.SubcategoryDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "1693ffb5-d95e-58e5-9bf6-552bd0aca4aa",
+    "Name": "SubspaceDriveSubcategoryName",
+    "Tooltip": "SubspaceDriveSubcategoryTooltip",
+    "Order": 0,
+    "Categories": [
+      {
+        "Key": "63595f63-9fc7-5f5a-9d89-b853d6f520e3",
+        "Value": "d32591d2-b476-48cb-95a2-2d2ce088f1bc"
+      }
+    ]
+  }
+}

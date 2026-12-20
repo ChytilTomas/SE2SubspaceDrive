@@ -1,0 +1,4 @@
+2026-12-07 23:00:01.000 - Main Thread ->  Warning: Blacklisted module detected: 0Harmony.dll (injected by Harmony)
+2026-12-07 23:00:02.000 - Main Thread ->  Assertion Failure: 'PendingEntitiesForClose.Contains(entity)'
+2026-12-07 23:00:03.000 - Main Thread ->  Antenna marker positions do not match the client's list: sent 15, have 14
+2026-12-07 23:00:04.000 - Main Thread ->  [Crash Handler]: A fatal exception was caught by the crash handler.

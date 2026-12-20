@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "63eb4ca3-1992-51f9-8168-91e92cdb28dd",
+    "UIData": {
+      "Name": "Capital Subspace Field Generator",
+      "Icon": "{G}44166bbe-f944-5835-a680-b98ca1e577c2"
+    },
+    "BlockKind": "7e36589c-442d-5987-bbbf-fc19643dbbe6",
+    "ConsumedResource": {
+      "Amount": 0
+    },
+    "Recipe": "f6686c28-eba7-5261-a6dc-c74bd3dcb9b2",
+    "Density": "31a3da7a-444b-5ad6-8662-a6114001d5a2"
+  }
+}

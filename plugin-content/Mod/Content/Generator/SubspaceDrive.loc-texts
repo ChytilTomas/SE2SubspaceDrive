@@ -1,0 +1,7 @@
+{
+  "Subspace Field Generator": "Subspace Generator",
+  "Capital Subspace Field Generator": "Subspace Generator",
+  "SubspaceGeneratorDesc": "Stores Subspace Charge for warp travel. Generators pool their charge.\n\n2.5 m: 6,000 SC · 10 MW\n5 m: 30,000 SC · 40 MW\nFull recharge at max power: 10 / 12.5 min",
+  "SubspaceDriveSubcategoryName": "Subspace Drive",
+  "SubspaceDriveSubcategoryTooltip": "Warp travel through subspace: generators that store Subspace Charge."
+}

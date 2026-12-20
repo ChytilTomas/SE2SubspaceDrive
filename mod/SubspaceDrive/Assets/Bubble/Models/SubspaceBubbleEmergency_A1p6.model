@@ -1,0 +1,100 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.4511"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Models.ModelAssetData",
+  "$Value": {
+    "MaterialAssignments": [
+      {
+        "MaterialName": "SubspaceBubble",
+        "MaterialReference": "02356c6a-6867-5689-904e-c87353cb97c8"
+      }
+    ],
+    "MaterialStateOverrides": [],
+    "GeometryAssets": [
+      {
+        "AssetReference": "{G}6af5e355-8d41-56e6-a62e-057eb27eda1d",
+        "UsedMaterials": [
+          "SubspaceBubble"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 0.25
+        }
+      },
+      {
+        "AssetReference": "{G}de4e51ae-289f-5267-b54c-badd16151ed3",
+        "UsedMaterials": [
+          "SubspaceBubble"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 0.25
+        }
+      },
+      {
+        "AssetReference": "{G}816619f5-4849-5549-a748-cf8f86aede70",
+        "UsedMaterials": [
+          "SubspaceBubble"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 0.25
+        }
+      },
+      {
+        "AssetReference": "{G}5e7219d5-312b-5850-bd7d-2cb89a4275af",
+        "UsedMaterials": [
+          "SubspaceBubble"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 0.25
+        }
+      }
+    ],
+    "SnapToGrid": false,
+    "SuggestedModelSize": null,
+    "CollisionShapesAsset": {
+      "AssetReference": null,
+      "GroupsByFracture": []
+    }
+  }
+}

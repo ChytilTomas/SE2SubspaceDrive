@@ -1,0 +1,46 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "0.11.0.140"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Textures.Composite.CompositeTextureModel",
+  "$Value": {
+    "PresetReference": "{G}b8c12ad6-a10b-4fdb-bbc0-8f2d655380f0",
+    "Rotation": "None",
+    "Flip": "None",
+    "PresetModel": {
+      "TextureSourceModels": [
+        {
+          "$Type": "VRage:Keen.VRage.ContentPipeline.Textures.Composite.CompositeTextureSourceModel",
+          "Texture": "{G}522ccffe-9438-59dc-afff-3e148ea79fec",
+          "ConstantValue": 0,
+          "SourceSelection": "Texture"
+        },
+        {
+          "$Type": "VRage:Keen.VRage.ContentPipeline.Textures.Composite.CompositeTextureSourceModel",
+          "Texture": "{G}522ccffe-9438-59dc-afff-3e148ea79fec",
+          "ConstantValue": 0,
+          "SourceSelection": "Texture"
+        },
+        {
+          "$Type": "VRage:Keen.VRage.ContentPipeline.Textures.Composite.CompositeTextureSourceModel",
+          "Texture": "{G}522ccffe-9438-59dc-afff-3e148ea79fec",
+          "ConstantValue": 0,
+          "SourceSelection": "Texture"
+        },
+        {
+          "$Type": "VRage:Keen.VRage.ContentPipeline.Textures.Composite.CompositeTextureSourceModel",
+          "Texture": "{G}faee4262-6b4a-57af-8b0b-bee824b4d367",
+          "ConstantValue": 0,
+          "SourceSelection": "Texture"
+        },
+        {
+          "$Type": "VRage:Keen.VRage.ContentPipeline.Textures.Composite.CompositeTextureSourceModel",
+          "Texture": null,
+          "ConstantValue": 1,
+          "SourceSelection": "Constant"
+        }
+      ]
+    }
+  }
+}

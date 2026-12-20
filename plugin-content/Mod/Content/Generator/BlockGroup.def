@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockGroupDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "25364741-0474-5a25-a3b1-de9085da97c1",
+    "Name": "Subspace Field Generator",
+    "Order": 0,
+    "Subcategories": [
+      {
+        "Key": "df56a9aa-35ac-53c7-94d4-575cba3a877e",
+        "Value": "1693ffb5-d95e-58e5-9bf6-552bd0aca4aa"
+      }
+    ],
+    "BlockKinds": []
+  }
+}

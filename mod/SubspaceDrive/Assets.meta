@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.5907"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Metafiles.MetaData",
+  "$Value": {
+    "AssetID": "a5705833-c38a-53ca-bcc0-817846434296",
+    "InternalItems": [
+      {
+        "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.DefinitionSetItem",
+        "DefinitionSetName": "World"
+      },
+      {
+        "$Type": "VRage:Keen.VRage.ContentPipeline.Publishing.AssetsStrippingMetaDataItem",
+        "Strip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_balance": "Survival balance B (approved 19 Dec 2026). Energy values below take effect on the next game start; capacity, charge power and mass of the generator blocks are mod content: run tools/make-generator-mod.py and export the mod, then restart.",
+  "referenceMassTonnes": 1000,
+  "baselineTonnes": 500,
+  "reserveMarginSeconds": 2,
+  "rateSCps": [2.5, 18, 150],
+  "engageCostSC": [10, 20, 40],
+  "standardCapacitySC": 6000,
+  "standardRechargeSCps": 10,
+  "standardMassTonnes": 12,
+  "capitalCapacitySC": 30000,
+  "capitalRechargeSCps": 40,
+  "capitalMassTonnes": 50
+}

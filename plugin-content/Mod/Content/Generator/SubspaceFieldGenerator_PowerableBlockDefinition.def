@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "da44930a-afea-5d09-b703-f3304686574c",
+    "UIData": {
+      "Name": "Subspace Field Generator",
+      "Icon": "{G}adda57da-0cc5-50de-ac86-13581d109f7a"
+    },
+    "BlockKind": "7e36589c-442d-5987-bbbf-fc19643dbbe6",
+    "ConsumedResource": {
+      "Amount": 0
+    },
+    "Recipe": "4f150477-552e-594a-84d8-624075d09c17",
+    "Density": "ab74f2e5-885d-52af-a12a-0f1cf1fd1d13"
+  }
+}

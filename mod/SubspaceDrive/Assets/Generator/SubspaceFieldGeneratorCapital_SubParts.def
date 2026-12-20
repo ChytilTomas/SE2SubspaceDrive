@@ -1,0 +1,48 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.ConditionalSubPartsDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "c23a7edd-3379-5d9e-8a96-6dc2c763448d",
+    "SubParts": {
+      "e86609b7-1980-5e64-8f34-c65a5adfa316": "c4eef4b8-ae07-5486-bbc5-25a8bffaa7c0"
+    },
+    "MeshPartsToHideWhenActive": [
+      {
+        "Key": "2cfb5d57-1331-5ca6-bf98-7940fb8cebba",
+        "Value": "Fracture_01-GenCapMetal_Subpart"
+      },
+      {
+        "Key": "f8ea8859-2269-531b-9a5c-e7108d3241ac",
+        "Value": "Fracture_01-SubspaceRing1_Subpart"
+      },
+      {
+        "Key": "721266dc-dc9e-5795-97d0-209b71198cf2",
+        "Value": "Fracture_01-SubspaceRing2_Subpart"
+      },
+      {
+        "Key": "0c4cc879-0950-5e6a-8173-e07ae61fad17",
+        "Value": "Fracture_01-SubspaceRing3_Subpart"
+      },
+      {
+        "Key": "91c7cf29-6321-5e82-83b0-3666d0ededb8",
+        "Value": "Fracture_02-GenCapMetal_Subpart"
+      },
+      {
+        "Key": "e0efff4e-efc0-5c36-b5d7-05c8fa3bb422",
+        "Value": "Fracture_02-SubspaceRing1_Subpart"
+      },
+      {
+        "Key": "31e051de-6bf1-5234-9150-d14322a479c6",
+        "Value": "Fracture_02-SubspaceRing2_Subpart"
+      },
+      {
+        "Key": "3201d846-286f-5088-a27e-f240f692df30",
+        "Value": "Fracture_02-SubspaceRing3_Subpart"
+      }
+    ]
+  }
+}

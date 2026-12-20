@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure-logic regression tests. WarpMotion.cs is compiled in directly (it has no game dependency),
+       so the tests need neither the game nor the plugin build. Run: dotnet test tests\WarpMotion.Tests -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\WarpMotion.cs" Link="WarpMotion.cs" />
+    <Compile Include="..\..\Undertow.cs" Link="Undertow.cs" />
+    <Compile Include="..\..\Notices.cs" Link="Notices.cs" />
+    <Compile Include="..\..\GeneratorAudioModel.cs" Link="GeneratorAudioModel.cs" />
+    <Compile Include="..\..\SubspaceBudget.cs" Link="SubspaceBudget.cs" />
+    <Compile Include="..\..\SubspaceHudModel.cs" Link="SubspaceHudModel.cs" />
+    <Compile Include="..\..\SubspacePool.cs" Link="SubspacePool.cs" />
+    <Compile Include="..\..\SubspaceLifecycle.cs" Link="SubspaceLifecycle.cs" />
+    <Compile Include="..\..\Endurance.cs" Link="Endurance.cs" />
+    <Compile Include="..\..\TransitTransaction.cs" Link="TransitTransaction.cs" />
+    <Compile Include="..\..\RouteClearance.cs" Link="RouteClearance.cs" />
+    <Compile Include="..\..\VoxelCorridor.cs" Link="VoxelCorridor.cs" />
+    <Compile Include="..\..\GeneratorAccess.cs" Link="GeneratorAccess.cs" />
+    <Compile Include="..\..\ChargePanelModel.cs" Link="ChargePanelModel.cs" />
+    <Compile Include="..\..\FlightControl.cs" Link="FlightControl.cs" />
+    <Compile Include="..\..\ArrivalGate.cs" Link="ArrivalGate.cs" />
+    <Compile Include="..\..\EngagementControl.cs" Link="EngagementControl.cs" />
+    <Compile Include="..\..\Autotest.cs" Link="Autotest.cs" />
+    <Compile Include="..\..\CensusModel.cs" Link="CensusModel.cs" />
+    <Compile Include="..\..\AssemblyMotion.cs" Link="AssemblyMotion.cs" />
+    <Compile Include="..\..\ArticulationModel.cs" Link="ArticulationModel.cs" />
+    <Compile Include="..\..\MechanicalTest.cs" Link="MechanicalTest.cs" />
+    <Compile Include="..\..\PassengerModel.cs" Link="PassengerModel.cs" />
+    <Compile Include="..\..\Game\DiagLog.cs" Link="DiagLog.cs" />
+    <Compile Include="..\..\SE2Core\Log.cs" Link="Log.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,186 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.4511"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Models.ModelAssetData",
+  "$Value": {
+    "MaterialAssignments": [
+      {
+        "MaterialName": "GenCapMetalC",
+        "MaterialReference": "352b07e0-56f0-515f-8f33-b3aef243f4b3"
+      },
+      {
+        "MaterialName": "GenCapMetalB",
+        "MaterialReference": "42337d5e-c1c6-50e5-969b-9251a3cb232e"
+      },
+      {
+        "MaterialName": "GenCapMetal",
+        "MaterialReference": "1d39f739-e61e-5373-9929-9afa0c7ec6d4"
+      },
+      {
+        "MaterialName": "SubspaceStatus",
+        "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
+      },
+      {
+        "MaterialName": "GenCapMetal_Subpart",
+        "MaterialReference": "1d39f739-e61e-5373-9929-9afa0c7ec6d4"
+      },
+      {
+        "MaterialName": "SubspaceRing1_Subpart",
+        "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
+      },
+      {
+        "MaterialName": "SubspaceRing2_Subpart",
+        "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
+      },
+      {
+        "MaterialName": "SubspaceRing3_Subpart",
+        "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
+      },
+      {
+        "MaterialName": "PaintedMetalColorable",
+        "MaterialReference": "be89c5c3-25ce-42e9-93f9-72ba32c3d8a7"
+      }
+    ],
+    "MaterialStateOverrides": [],
+    "GeometryAssets": [
+      {
+        "AssetReference": "{G}af2b9e96-7f3e-590e-9e7f-99bab3a2942d",
+        "UsedMaterials": [
+          "GenCapMetalC",
+          "GenCapMetalB",
+          "GenCapMetal",
+          "SubspaceStatus",
+          "GenCapMetal_Subpart",
+          "SubspaceRing1_Subpart",
+          "SubspaceRing2_Subpart",
+          "SubspaceRing3_Subpart"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0.125,
+            "Y": 0.125,
+            "Z": 0.125
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}476b6d4d-e3cd-576d-95e5-69a731e91f5f",
+        "UsedMaterials": [
+          "GenCapMetalC",
+          "GenCapMetalB",
+          "GenCapMetal",
+          "SubspaceStatus",
+          "GenCapMetal_Subpart",
+          "SubspaceRing1_Subpart",
+          "SubspaceRing2_Subpart",
+          "SubspaceRing3_Subpart"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}9c42fe75-b492-5f85-af39-02b73b7e26d0",
+        "UsedMaterials": [
+          "GenCapMetalC",
+          "GenCapMetalB",
+          "GenCapMetal",
+          "SubspaceStatus",
+          "GenCapMetal_Subpart"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}344eb9ca-03b4-5ebc-a7e4-48281b7c9dae",
+        "UsedMaterials": [
+          "GenCapMetalC",
+          "GenCapMetalB",
+          "GenCapMetal",
+          "GenCapMetal_Subpart"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}948adb11-aaeb-5963-a6c6-256d9c7cd67b",
+        "UsedMaterials": [
+          "PaintedMetalColorable"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      }
+    ],
+    "SnapToGrid": false,
+    "SuggestedModelSize": null,
+    "CollisionShapesAsset": {
+      "AssetReference": "{G}3996dd04-1feb-513c-a8c4-0d24710ba9b1",
+      "GroupsByFracture": [
+        {
+          "FractureId": "Fracture_01",
+          "ModelGroups": [
+            "Fracture_01"
+          ]
+        },
+        {
+          "FractureId": "Fracture_02",
+          "ModelGroups": [
+            "Fracture_02"
+          ]
+        }
+      ],
+      "GeneratePreciseCollider": true
+    }
+  }
+}

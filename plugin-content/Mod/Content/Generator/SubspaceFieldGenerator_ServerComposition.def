@@ -1,0 +1,67 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "e3c3424f-01cf-5f45-bcd7-9272b6996265",
+    "TagSlots": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "ResourceContainerComponent",
+          "$Value": "591d2c4e-9c3e-4a46-8a6a-da2ab112e9df"
+        }
+      ]
+    },
+    "Components": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+        "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+        "d358358e-30b3-484a-b8b8-2e5568c7298b",
+        "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
+        "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+        "53b4b38e-fc40-4e82-930e-f0b5b1319812",
+        "591d2c4e-9c3e-4a46-8a6a-da2ab112e9df"
+      ],
+      "Changed": [
+        {
+          "Kind": "Update",
+          "Index": 2,
+          "Value": {
+            "Definition": "ad880a32-e7f5-58a7-bd45-0cb2f1f0f21c"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 3,
+          "Value": {
+            "Definition": "fbc656bb-f11e-5376-ac2c-e8ca62cdb070"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 4,
+          "Value": {
+            "Definition": "da44930a-afea-5d09-b703-f3304686574c"
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 6,
+          "Value": {
+            "Definition": "87dcf34a-c842-574c-ac75-99f73e22fb81",
+            "Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.ResourceDistribution.Resources.ResourceContainerComponent"
+          }
+        }
+      ],
+      "Removed": [
+        "c232d09e-aa3a-490a-85e2-caa6094b4fa6"
+      ]
+    }
+  }
+}

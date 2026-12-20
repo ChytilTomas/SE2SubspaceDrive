@@ -1,0 +1,18 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Game.GameSystems.RigidAnimations.InfiniteRotationAnimationDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "0d30a93d-da43-5c60-ae88-f8d6509ccf09",
+    "RotationAxis": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "AngularSpeed": 220,
+    "AngularSpeedup": 120,
+    "AngularSlowdown": 80
+  }
+}

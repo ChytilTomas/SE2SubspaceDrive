@@ -1,0 +1,126 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Game.Definitions.PrefabDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "b411b438-eecd-501b-b811-4fb22ca5f07d",
+    "_entity": {
+      "Definition": "e912fd92-6a2a-5367-8f8d-ddb95b073c1b",
+      "ObjectBuilders": [
+        {
+          "Key": "36e3bbc4-6bfb-57ed-baf7-a71b6ebe53f5",
+          "Value": null
+        },
+        {
+          "Key": "9b0ebdb1-1f3a-501b-8d38-2d2c3dee4dcb",
+          "Value": {
+            "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+            "TransformWithEulerHint": {
+              "Transform": {
+                "Position": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0
+                },
+                "Orientation": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0,
+                  "W": 1
+                }
+              },
+              "EulerHint": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          }
+        },
+        {
+          "Key": "cdcdf130-5413-5d64-9d53-bf50d286e277",
+          "Value": null
+        },
+        {
+          "Key": "d77bc94c-54af-5e0a-8c13-7b45e5c56f2d",
+          "Value": {
+            "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+            "Children": [
+              {
+                "Key": "767bb0eb-549b-5324-becf-cb09c7a4f675",
+                "Value": {
+                  "$ObjectId": 0,
+                  "Definition": "fa825464-5fae-580e-844e-a892bc52f36a",
+                  "ObjectBuilders": [
+                    {
+                      "Key": "0dd7da9f-d946-51be-9a25-998e308a4384",
+                      "Value": null
+                    },
+                    {
+                      "Key": "dbabf042-2506-5283-924f-93f20ec73c48",
+                      "Value": {
+                        "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+                        "TransformWithEulerHint": {
+                          "Transform": {
+                            "Position": {
+                              "X": 0,
+                              "Y": 0,
+                              "Z": 0
+                            },
+                            "Orientation": {
+                              "X": 0,
+                              "Y": 0,
+                              "Z": 0,
+                              "W": 1
+                            }
+                          },
+                          "EulerHint": {
+                            "X": 0,
+                            "Y": 0,
+                            "Z": 0
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "Key": "078c2e62-a9f8-5ee3-8f88-993d173027c9",
+                      "Value": null
+                    },
+                    {
+                      "Key": "8c986fda-4c29-5c76-a49f-658b007e6d4e",
+                      "Value": {
+                        "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+                        "Children": []
+                      }
+                    },
+                    {
+                      "Key": "0ae04162-39db-5a57-97c6-bd912090069a",
+                      "Value": null
+                    },
+                    {
+                      "Key": "3d39f617-5569-54a4-a7f8-c757a967c57b",
+                      "Value": null
+                    }
+                  ],
+                  "DebugName": "Ring2"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Key": "71e23d10-a6b3-52f6-8d93-75401bad68b4",
+          "Value": null
+        },
+        {
+          "Key": "6d854fef-ae5b-5928-bcdc-d6407a23e486",
+          "Value": null
+        }
+      ],
+      "DebugName": "Ring1"
+    }
+  }
+}

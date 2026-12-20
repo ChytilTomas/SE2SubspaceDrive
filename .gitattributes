@@ -1,0 +1,4 @@
+# Exported game content is stored byte for byte (no line-ending conversion): Pulsar and the release ZIP use it as is.
+plugin-content/** -text
+audio/** -text
+voice/** -text

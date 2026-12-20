@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Library.Localization.CultureInfoAssetDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "0cd6bc86-2985-5782-aeff-321b50bc22cb",
+    "CultureId": "0be3f20c-f53e-48be-a68e-ee9af8d1589b",
+    "Resources": [
+      {
+        "Key": "3172c270-458d-566c-b641-ec86932d4be0",
+        "Value": {
+          "ContentId": "SubspaceDrive",
+          "Asset": "{G}fe58bcd5-f70c-5756-b5d8-dc5a36b7bf7d"
+        }
+      }
+    ]
+  }
+}

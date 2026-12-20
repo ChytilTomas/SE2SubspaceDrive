@@ -1,0 +1,15 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+Game2Dir.local.props
+
+# Generated audio previews (tools/make-audio.py regenerates them)
+planning/previews/audio/**/*.wav
+
+# Python bytecode
+__pycache__/
+
+# Extracted vanilla game textures (reference only, not redistributable)
+planning/block-textures/

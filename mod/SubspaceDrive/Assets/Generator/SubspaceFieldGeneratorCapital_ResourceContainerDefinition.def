@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.ResourceDistribution.Resources.ResourceContainerDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "fc998238-b4a9-5ed8-97e1-aa74258e3cb8",
+    "ResourceType": "bcded093-f5c0-4997-af3a-a6fbd853ad66",
+    "ProductionPriority": {
+      "Priority": 0
+    },
+    "MaxCapacity": 30000000,
+    "MaxChargingRate": 40000,
+    "MaxDischargeRate": 40001,
+    "InfiniteSourceInCreative": false,
+    "ChargeLevelInCreative": null,
+    "DisplaySemantics": "ChargeDischarge"
+  }
+}

@@ -1,0 +1,14 @@
+{"t":0,"ms":10.0,"k":"diag.start","e":"","d":"plugin=1.0.0","n":0}
+{"t":1,"ms":100.0,"k":"dcs.phase","e":"","d":"teleport=12 simulation=15-30 ok=True","n":0}
+{"t":100,"ms":1000.0,"k":"warp.begin","e":"DEntity(7)","d":"level=WarpLevel { Name = III, Speed = 30000 } cockpit=DEntity(8) character=DEntity(9)","n":0}
+{"t":300,"ms":3000.0,"k":"enc.spawn","e":"","d":"EncA","n":0}
+{"t":310,"ms":3100.0,"k":"enc.delete","e":"","d":"EncA","n":0}
+{"t":312,"ms":3120.0,"k":"enc.despawn","e":"","d":"via=stale-spawn","n":0}
+{"t":320,"ms":3200.0,"k":"sector.init","e":"DEntity(7)","d":"SectorsInfo/4096 (1, 2, 3)","n":1}
+{"t":321,"ms":3210.0,"k":"sector.destroy","e":"DEntity(7)","d":"RefCountingSectorsInfo/4096 (0, 0, 0)","n":1}
+{"t":330,"ms":3300.0,"k":"antenna.add","e":"DEntity(55)","d":"Antenna server=15","n":0}
+{"t":331,"ms":3310.0,"k":"antenna.remove","e":"DEntity(55)","d":"Antenna server=14","n":0}
+{"t":331,"ms":3310.0,"k":"marker.count","e":"","d":"server=14 client=15","n":-1}
+{"t":340,"ms":3400.0,"k":"havok.create","e":"","d":"","n":1}
+{"t":360,"ms":3600.0,"k":"tick.stat","e":"","d":"ticks=60 avg=1.20 max=9.50 init=3 destroy=1 blocking=0 cl+=2 cl-=1 migrate=0 reorder=1 warp=True triggers=[Procedural Generation Trigger=120,Other=4]","n":60}
+{"t":336,"ms":3360.0,"k":"violation","e":"","d":"marker-divergence: server=14 client=15 for 5 ticks","n":0}

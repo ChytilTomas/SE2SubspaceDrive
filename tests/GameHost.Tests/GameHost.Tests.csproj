@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Offline game-host test: loads the retail game assemblies and the Debug plugin build, installs every
+       feature with the real Harmony patching, and drives the Phase 2 freeze filter through the patched
+       internal SectoredTrigger.UpdateEntity. No engine, scene or world. Run by tests\run-tests.ps1. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <Import Project="..\..\Game2Dir.local.props" Condition="Exists('..\..\Game2Dir.local.props')" />
+
+  <ItemGroup>
+    <Reference Include="VRage.Library"><HintPath>$(Game2Dir)\VRage.Library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.DCS"><HintPath>$(Game2Dir)\VRage.DCS.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Core.Game"><HintPath>$(Game2Dir)\VRage.Core.Game.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>

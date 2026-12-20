@@ -1,0 +1,23 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "6e4d880c-5e8d-4829-a77e-9c631528f7b3",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "0eb6c0be-4db1-532e-8385-94493a84b403",
+      "OnUsedParticleEffects": {
+        "ParticleEffect": "0ad92dc8-70a4-597a-8f3c-098ecc75c1b4",
+        "Dummy": "587c8d10-a137-56eb-9cad-08faa4c671d2",
+        "Scale": 1
+      },
+      "OnUseAudio": null
+    },
+    "DefinitionType": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.BlockEffectsComponentDefinition",
+    "PriorityOverride": false
+  }
+}

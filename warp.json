@@ -1,0 +1,9 @@
+{
+  "accelerationSeconds": 1.5,
+  "decelerationSeconds": 3,
+  "visualIntensity": 1,
+  "audioVolume": 0.45,
+  "voiceVolume": 0.8,
+  "generatorVolume": 0.6,
+  "enableWarpIII": true
+}

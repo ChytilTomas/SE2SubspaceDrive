@@ -1,0 +1,47 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Render.Materials.MaterialStateDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "e909a724-fa4a-5df6-8be1-0341b69a7011",
+    "Category": "Default",
+    "Name": "SubspaceWarpLens",
+    "Description": "Subspace Drive warp lens: vertex 5d483f83-906e-5885-a86d-5d54d3bbf8e7:subspace\\warplensvertex.hlsl, mod pixel shader warplenspixel.hlsl",
+    "VertexShader": {
+      "FullPath": "5d483f83-906e-5885-a86d-5d54d3bbf8e7:subspace\\warplensvertex.hlsl"
+    },
+    "PixelShader": {
+      "FullPath": "5d483f83-906e-5885-a86d-5d54d3bbf8e7:subspace\\warplenspixel.hlsl"
+    },
+    "HullShader": null,
+    "DomainShader": null,
+    "RaytracingShader": null,
+    "Macros": [
+      {
+        "Key": "da846a9c-82c6-424f-816f-ec8500e43447",
+        "Value": "FLAT_SHADING"
+      },
+      {
+        "Key": "d24d43d4-bd7b-4069-b914-6ce552eeee67",
+        "Value": "FSR_MASKS"
+      }
+    ],
+    "EntityDataType": "VRage:Keen.VRage.Render.Data.SafeZoneMeshData",
+    "InstanceDataType": "VRage:Keen.VRage.Core.Render.Materials.InstanceCustomData",
+    "GlobalDataType": "VRage:Keen.VRage.Core.Render.Materials.GlobalCustomData",
+    "MaterialDataType": "VRage:Keen.VRage.Core.Render.Materials.Templates.SafeZoneFieldMaterialDefinition",
+    "TopologyType": "Triangles",
+    "VertexStream0Type": "VRage:Keen.VRage.Render.Data.VertexFormat.VertexFormatPositionUV0Packed",
+    "VertexStream1Type": "VRage:Keen.VRage.Render.Data.VertexFormat.VertexFormatNormalTangentPacked",
+    "VertexStream2Type": "VRage:Keen.VRage.Core.Render.Data.VertexFormatNull",
+    "OrderLayer": "None",
+    "OrderLayerOffset": 0,
+    "Blend": "Disable",
+    "Flags": "StateZReadEnabled, PassTransparent",
+    "Options": [],
+    "DebugViews": []
+  }
+}
