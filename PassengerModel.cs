@@ -208,6 +208,9 @@ internal enum FreeAction { Continue, StopShort, Exit, Violation }
 /// </summary>
 internal static class FreePilotCheck
 {
+    // Unknown characters still block transit. A player takes precedence over AI markers.
+    public static bool BlocksC7(bool player, bool npc, bool scripted) => player || !(npc || scripted);
+
     public static (FreeAction Action, string? Reason) After(bool alive, bool seatedElsewhere, bool parented, bool supportedByOther,
         double movement, double outsideBy)
     {

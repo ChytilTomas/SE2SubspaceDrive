@@ -6,6 +6,20 @@ namespace WarpMotion.Tests;
 /// <summary>Phase 6D-1: free-pilot checks, judgement and the passenger suite plan.</summary>
 public class FreePilotTests
 {
+    [Theory]
+    [InlineData(false, true, false, false)]
+    [InlineData(false, false, true, false)]
+    [InlineData(false, true, true, false)]
+    [InlineData(true, false, false, true)]
+    [InlineData(true, false, true, true)]
+    [InlineData(false, false, false, true)]
+    public void C7_skips_only_NPCs(bool player, bool npc, bool scripted, bool stop)
+    {
+        int others = FreePilotCheck.BlocksC7(player, npc, scripted) ? 1 : 0;
+        var result = FreePilotCheck.Before(true, true, others, false, false, false, 0);
+        Assert.Equal(stop ? SeatStep.StopShort : SeatStep.Relocate, result.Step);
+    }
+
     [Fact]
     public void Before_write_exits_on_C6_and_C7_and_holds_a_pending_unseat_at_most_three_ticks()
     {
