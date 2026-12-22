@@ -1,10 +1,13 @@
 using System.Globalization;
 using System.Reflection;
+using Keen.Game2.Simulation.GameSystems.Identities;
+using Keen.Game2.Simulation.GameSystems.Ownership;
 using Keen.Game2.Simulation.WorldObjects.Characters;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks.Pilotable;
 using Keen.Game2.Simulation.WorldObjects.Movement;
 using Keen.Game2.Simulation.WorldObjects.Shared;
 using Keen.Game2.Simulation.Utils;
+using Keen.VRage.AI.BehaviorTree.Components;
 using Keen.VRage.Core;
 using Keen.VRage.Core.Game.Components;
 using Keen.VRage.Core.Game.Data;
@@ -159,8 +162,24 @@ internal static class FreePilot
     private static double RelativeSpeed(Entity pilot, Entity grid) =>
         ((pilot.Data.TryGet<RigidBodyData>(out var c) ? c.LinearVelocity : default) - (grid.Data.TryGet<RigidBodyData>(out var g) ? g.LinearVelocity : default)).Length();
 
-    private static int OtherCharacters(Session server, Entity pilot) =>
-        server.GetEntitiesOfType<CharacterComponent>().Count(c => c != pilot && Alive(c));
+    private static int OtherCharacters(Session server, Entity pilot)
+    {
+        var identities = server.SessionComponents.TryGet<IdentitiesSessionComponent>();
+        int count = 0;
+        foreach (Entity c in server.GetEntitiesOfType<CharacterComponent>())
+        {
+            if (c == pilot || !Alive(c)) continue;
+            // IsNPC(Entity) follows the top-level parent. A seat's owner need not
+            // be the character's owner. Use the character's own identity here.
+            var owner = c.TryGet<OwnershipComponent>()?.Owner;
+            bool player = owner is { } id && identities?.IsPlayerIdentity(id) == true;
+            bool npc = owner is { } who && identities?.IsNPC(who) == true;
+            // The game's mission triggers also identify scripted NPCs this way.
+            if (FreePilotCheck.BlocksC7(player, npc, c.TryGet<BehaviorTreeComponent>() != null))
+                count++;
+        }
+        return count;
+    }
 
     private static double OutsideBy(Run r, Vector3D position)
     {
