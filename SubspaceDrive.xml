@@ -5,13 +5,13 @@
     <RepoId>ChytilTomas/SE2SubspaceDrive</RepoId>
     <FriendlyName>Subspace Drive</FriendlyName>
     <Author>Tomáš Chytil</Author>
-    <Tooltip>Three warp levels up to 30,000 m/s, powered by new Subspace Generator blocks. Experimental alpha.</Tooltip>
+    <Tooltip>Three warp levels up to 30,000 m/s, powered by new Subspace Generator blocks. Experimental.</Tooltip>
     <Description>
-        Subspace Drive adds three warp levels (3,000 / 10,000 / 30,000 m/s) and the Subspace Generator block (2.5 m and 5 m) that stores the Subspace Charge they use. Creative and Survival, single-player only.
+        Subspace Drive adds three warp levels (3,000 / 10,000 / 30,000 m/s) and the Subspace Generator block (1.5 m, 2.5 m and 5 m) that stores the Subspace Charge they use. Creative and Survival, single-player only.
 
         Build a Subspace Generator (Movement > Subspace Drive), let it charge on a powered ship, sit in a cockpit, aim, then hold Numpad 0 through the countdown. Numpad . changes the warp level, Numpad 0 again drops out of warp. Obstacles on the route trigger an automatic emergency stop.
 
-        The block content is included: nothing else to install. Experimental alpha on an Early Access game: back up your worlds first.
+        The block content is included: nothing else to install. Experimental plugin on an Early Access game: back up your worlds first.
 
         Guide and bug reports: https://github.com/ChytilTomas/SE2SubspaceDrive
     </Description>
@@ -31,6 +31,7 @@
         <Directory>FlightControl.cs</Directory>
         <Directory>GeneratorAccess.cs</Directory>
         <Directory>GeneratorAudioModel.cs</Directory>
+        <Directory>GeneratorBlastModel.cs</Directory>
         <Directory>GlobalUsings.cs</Directory>
         <Directory>MechanicalTest.cs</Directory>
         <Directory>Notices.cs</Directory>
@@ -38,6 +39,7 @@
         <Directory>PluginFiles.cs</Directory>
         <Directory>PluginKeys.cs</Directory>
         <Directory>RouteClearance.cs</Directory>
+        <Directory>SingularityModel.cs</Directory>
         <Directory>SubspaceBudget.cs</Directory>
         <Directory>SubspaceDrivePlugin.cs</Directory>
         <Directory>SubspaceHudModel.cs</Directory>
@@ -46,6 +48,7 @@
         <Directory>TransitTransaction.cs</Directory>
         <Directory>Undertow.cs</Directory>
         <Directory>VoxelCorridor.cs</Directory>
+        <Directory>WarpKeyGate.cs</Directory>
         <Directory>WarpMotion.cs</Directory>
     </SourceDirectories>
     <!-- Runtime files, copied from the repository at the commit below; the plugin receives their paths in LoadAssets. -->

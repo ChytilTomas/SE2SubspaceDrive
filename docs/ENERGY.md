@@ -1,20 +1,21 @@
 # Subspace Drive: energy model
 
-This page describes the Survival energy balance in v0.1.0-alpha (balance B). In Creative, generators are still
+This page describes the Survival energy balance in v0.2.0. In Creative, generators are still
 required but their charge is unlimited.
 
 ## Units
 
 - **SC** (Subspace Charge) is stored in Subspace Generators. 1 SC = 1 MJ (1,000 kW·s), the game's native container
   unit.
-- A generator recharges at its full power input: 10 MW = 10 SC/s (2.5 m), 40 MW = 40 SC/s (5 m).
+- A generator recharges at its full power input: 0.8 MW = 0.8 SC/s (1.5 m), 10 MW = 10 SC/s (2.5 m),
+  40 MW = 40 SC/s (5 m).
 
-| | Subspace Generator 2.5 m | Subspace Generator 5 m |
-|---|---:|---:|
-| Capacity | 6,000 SC | 30,000 SC |
-| Power input | 10 MW | 40 MW |
-| Recharge, empty to full | 10 min | 12.5 min |
-| Mass | 12 t | 50 t |
+| Subspace Generator | 1.5 m | 2.5 m | 5 m |
+|---|---:|---:|---:|
+| Capacity | 500 SC | 6,000 SC | 30,000 SC |
+| Power input | 0.8 MW | 10 MW | 40 MW |
+| Recharge, empty to full | 10.4 min | 10 min | 12.5 min |
+| Mass | 1.5 t | 12 t | 50 t |
 
 ## Billed mass
 
@@ -80,6 +81,16 @@ A 250 t ship with one full 2.5 m generator (6,000 SC):
 ### Tables
 
 Endurance / range from one full generator, by ship mass:
+
+**One 1.5 m generator (500 SC)**
+
+| Ship mass | Warp I | Warp II | Warp III |
+|---:|---:|---:|---:|
+| 20 t | 6 min / 1,129 km | 50 s / 481 km | cannot engage |
+| 50 t | 6 min / 1,066 km | 47 s / 451 km | cannot engage |
+| 100 t | 5 min / 975 km | 43 s / 409 km | cannot engage |
+| 250 t | 4 min / 775 km | 34 s / 317 km | cannot engage |
+| 1,000 t | 2 min / 375 km | 15 s / 132 km | cannot engage |
 
 **One 2.5 m generator (6,000 SC)**
 

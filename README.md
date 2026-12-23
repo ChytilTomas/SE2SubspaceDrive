@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.jpg" width="100%" alt="Subspace Drive for Space Engineers 2: a ship in Warp III">
+  <img src="docs/images/hero.jpg" width="100%" alt="Subspace Drive: the three warp levels and the three Subspace Generators">
 </p>
 
 # Subspace Drive
@@ -12,8 +12,36 @@ Subspace Drive adds three high-speed warp levels, up to **30,000 m/s**, powered 
 It comes with Survival energy management, real-time space distortion, animated generator cores, its own HUD and
 automatic emergency braking: a new way to cross the space between planets.
 
-> **v0.1.0-alpha: first public alpha.** Subspace Drive is an independent community plugin, not an official Space
-> Engineers 2 feature, and it runs on a game that is itself in Early Access. Back up the worlds you care about.
+> **v0.2.0: Visual Overhaul.** New warp effects, redesigned generators, a new 1.5 m generator and new generator sounds.
+> Subspace Drive is an independent community plugin, not an official Space Engineers 2 feature, and it runs on a game
+> that is itself in Early Access. Back up the worlds you care about.
+
+## What's new in v0.2.0
+
+### Warp
+
+<p align="center"><img src="docs/images/warp-before-after.webp" width="100%" alt="Animation: Warp I, II and III, before and after the visual overhaul"></p>
+
+Streams of energy now run along the ship and close ahead of it, in a different colour for each warp level. Engaging breaks
+through a rippling boundary that sweeps past the hull, and past the cockpit windows.
+
+<details>
+<summary>Warp I, II and III, before and after (still picture)</summary>
+<p align="center"><img src="docs/images/warp-evolution.webp" width="100%" alt="Warp I, II and III: before and after"></p>
+</details>
+
+### Generators
+
+<p align="center"><img src="docs/images/generator-evolution.webp" width="100%" alt="Subspace Generator 2.5 m and 5 m: before and after; the new 1.5 m"></p>
+
+- **New 1.5 m generator** for small ships.
+- **2.5 m and 5 m redesigned:** copper windings, moving rings and a small singularity at the core.
+  Generators you have already built get the new look by themselves and keep their charge.
+- **Own sound for each size:** starting up, running and shutting down.
+- **Damage matters:** a destroyed generator explodes, and more strongly the more charge it holds. Grinding one down is safe.
+- **New recipes** with copper wire, motors and glass, and **new build menu icons**.
+
+The full list, with the fixes, is in the [release notes](release/RELEASE_NOTES_v0.2.0.md).
 
 ## Cinematic showcase
 
@@ -21,17 +49,19 @@ automatic emergency braking: a new way to cross the space between planets.
   <a href="https://www.youtube.com/watch?v=VQg9WZVI-KY"><img src="docs/images/showcase.jpg" width="100%" alt="Watch the Subspace Drive cinematic showcase on YouTube"></a>
   <br>
   <a href="https://www.youtube.com/watch?v=VQg9WZVI-KY"><b>▶ Watch the cinematic showcase</b></a>
+  <br>
+  <sub>Filmed with v0.1.0, before the visual overhaul.</sub>
 </p>
 
 ## Features
 
 - **Three warp levels** with smooth acceleration and deceleration, and level changes in mid-transit.
-- **Subspace Generator** in two sizes, **2.5 m** and **5 m**, with an animated glowing energy core.
+- **Subspace Generator** in three sizes, **1.5 m**, **2.5 m** and **5 m**, with an animated singularity at its core.
 - **Charge pooling:** every generator on the ship adds to one pool. Docked ships can share theirs (optional).
 - **Survival energy:** consumption grows with ship mass and warp level; generators recharge from the ship's power.
   **Creative:** unlimited charge.
-- **Warp visuals:** real-time space distortion, streaks and an aurora-like subspace field, different for each level.
-- **Sound:** custom generator, engage, travel and exit sounds, and spoken warnings from the ship's computer.
+- **Warp visuals:** real-time space distortion, streaks and a flowing subspace field, different for each level.
+- **Sound:** a set of generator sounds for each size, engage, travel and exit sounds, and spoken warnings from the ship's computer.
 - **HUD:** countdown, warp level, charge, endurance and estimated range, plus a Subspace Charge section in the
   generator's terminal.
 - **Free look** with the mouse during warp.
@@ -56,29 +86,27 @@ switch levels while travelling: the ship eases to the new speed.
 
 ## Subspace Generator
 
-One block, two sizes, chosen with the build menu's native size selector, like other vanilla blocks.
+One block, three sizes, chosen with the build menu's native size selector, like other vanilla blocks.
 
-<p align="center"><img src="docs/images/generator-family.jpg" width="100%" alt="Subspace Generator 2.5 m and 5 m"></p>
-
-| | 2.5 m | 5 m |
+| 1.5 m | 2.5 m | 5 m |
 |:---:|:---:|:---:|
-| Three-quarter view | <img src="docs/images/generator-2.5m-34.jpg" width="100%" alt="Subspace Generator 2.5 m, three-quarter view"> | <img src="docs/images/generator-5m-34.jpg" width="100%" alt="Subspace Generator 5 m, three-quarter view"> |
-| Front view | <img src="docs/images/generator-2.5m-front.jpg" width="100%" alt="Subspace Generator 2.5 m, front"> | <img src="docs/images/generator-5m-front.jpg" width="100%" alt="Subspace Generator 5 m, front"> |
-| Powered, in game | <img src="docs/images/core-2.5m.jpg" width="100%" alt="Subspace Generator 2.5 m with its plasma core lit, in game"> | <img src="docs/images/core-5m.jpg" width="100%" alt="Subspace Generator 5 m with its plasma core lit, in game"> |
-| Build menu icon | <img src="docs/images/icon-2.5m.png" width="96" alt="2.5 m icon"> | <img src="docs/images/icon-5m.png" width="96" alt="5 m icon"> |
+| <img src="docs/images/generator-1.5m.webp" width="100%" alt="Subspace Generator 1.5 m running, in game"> | <img src="docs/images/generator-2.5m.webp" width="100%" alt="Subspace Generator 2.5 m running, in game"> | <img src="docs/images/generator-5m.webp" width="100%" alt="Subspace Generator 5 m running, in game"> |
+| <img src="docs/images/icon-1.5m.png" width="96" alt="1.5 m build menu icon"> | <img src="docs/images/icon-2.5m.png" width="96" alt="2.5 m build menu icon"> | <img src="docs/images/icon-5m.png" width="96" alt="5 m build menu icon"> |
 
-| Specification | Subspace Generator 2.5 m | Subspace Generator 5 m |
-|---|---:|---:|
-| Capacity | 6,000 SC | 30,000 SC |
-| Maximum power input | 10 MW | 40 MW |
-| Nominal recharge time | 10 minutes | 12.5 minutes |
-| Mass | 12 t | 50 t |
-| Best for | Small and medium ships | Large ships and long expeditions |
+| Specification | 1.5 m | 2.5 m | 5 m |
+|---|---:|---:|---:|
+| Capacity | 500 SC | 6,000 SC | 30,000 SC |
+| Maximum power input | 0.8 MW | 10 MW | 40 MW |
+| Nominal recharge time | 10.4 minutes | 10 minutes | 12.5 minutes |
+| Mass | 1.5 t | 12 t | 50 t |
+| Best for | Small ships, short trips | Small and medium ships | Large ships and long expeditions |
+
+The 1.5 m generator is 1 × 1 × 1.5 m and attaches by its two ends. One alone reaches Warp II; Warp III needs at least two.
 
 Recharge times assume the ship can supply the generator's full power. With less power, charging is slower and the
 available power is shared between generators.
 
-*The top images are offline renders of the final block models; the "in game" row is from a game capture.*
+*Generator and warp animations are game recordings; the generator before/after picture is rendered from the block models.*
 
 ## Energy: how much warp you get
 
@@ -99,7 +127,10 @@ Consumption per 1,000 t of billed mass (ship mass + 500 t):
 | Charge per second | 2.5 SC/s | 18 SC/s | 150 SC/s |
 | To engage | 10 SC | 20 SC | 40 SC |
 
-**Example:** a 250 t ship with one full 2.5 m generator (6,000 SC) is billed for 750 t.
+**Small ship:** 20 t with one full 1.5 m generator (500 SC) lasts about 6 min and 1,100 km in Warp I, or 50 s and 480 km in
+Warp II.
+
+**Medium ship:** a 250 t ship with one full 2.5 m generator (6,000 SC) is billed for 750 t.
 
 | | Uses | Lasts about | Reaches about |
 |---|---:|---:|---:|
@@ -118,7 +149,7 @@ Windows, and the **SE2 Plugin Loader** ([Pulsar](https://github.com/SpaceGT/Puls
 1. Install the plugin loader with [Pulsar-Installer](https://github.com/StarCpt/Pulsar-Installer) and start the game
    through it.
 2. In Pulsar's plugin list, find **Subspace Drive** and enable it.
-3. Restart the game when Pulsar asks. On the first start, Pulsar downloads and builds the plugin (about 160 MB with the
+3. Restart the game when Pulsar asks. On the first start, Pulsar downloads and builds the plugin (about 250 MB with the
    block content), which takes a little while.
 
 That is all: the generator blocks, models, textures, effects and sounds are included. There is no separate mod to
@@ -138,7 +169,7 @@ in it.
 <details>
 <summary>Without the plugin loader (release ZIP)</summary>
 
-Download `SubspaceDrive-v0.1.0-alpha.zip` from [Releases](../../releases), check it against the `.sha256` file, unzip it
+Download `SubspaceDrive-v0.2.0.zip` from [Releases](../../releases), check it against the `.sha256` file, unzip it
 anywhere and double-click `launch.cmd`. It finds the game through Steam and starts it with the plugin. Use either the ZIP
 or Pulsar, not both at once.
 </details>
@@ -146,7 +177,7 @@ or Pulsar, not both at once.
 ## How to use it
 
 1. **Build** a Subspace Generator: build menu (G) > Movement > Subspace Drive > Subspace Generator, then choose
-   **2.5 m** or **5 m**.
+   **1.5 m**, **2.5 m** or **5 m**.
 2. Put it on a **powered ship** and let it **charge**. Its terminal shows the Subspace Charge: stored charge, status,
    charge rate and time to full.
 3. **Sit in a cockpit** of that ship, away from planets and out of any gravity well.
@@ -159,7 +190,7 @@ or Pulsar, not both at once.
 
 | Countdown | In warp |
 |:---:|:---:|
-| <img src="docs/images/countdown.jpg" width="100%" alt="Cockpit countdown"> | <img src="docs/images/cockpit-warp.jpg" width="100%" alt="Cockpit in Warp I"> |
+| <img src="docs/images/countdown.jpg" width="100%" alt="Cockpit countdown"> | <img src="docs/images/cockpit-warp.jpg" width="100%" alt="Cockpit in Warp III"> |
 
 ### Controls
 
@@ -169,6 +200,8 @@ or Pulsar, not both at once.
 | **Numpad 0** (press in warp) | Disengage |
 | **Numpad .** | Next warp level (before or during warp) |
 | **Mouse** | Free look during warp |
+
+The warp keys work only while you pilot a ship with a working Subspace Generator. Leaving warp always works from the cockpit.
 
 Keys can be changed: see [Configuration](#configuration). The terminal and inventory stay usable during warp.
 
@@ -202,12 +235,14 @@ cannot guarantee that a collision never happens.
 
 ## Survival notes
 
-- The 2.5 m generator uses assembler and refinery components; the 5 m needs fabricator-tier components.
-- The generators draw up to 10 MW / 40 MW while charging. A ship with a small power supply charges slowly, and
+- The 1.5 m generator is the easiest to build; the 2.5 m needs more advanced components and the 5 m fabricator-tier ones.
+- The generators draw up to 0.8 MW / 10 MW / 40 MW while charging. A ship with a small power supply charges slowly, and
   batteries alone can be drained by it.
 - Warp needs open space: it is unavailable inside a gravity well or with a planet in the way.
 - A save made during warp stores the ship at rest at its position on the route.
 - A partly built or damaged generator is not part of the pool.
+- A destroyed generator damages blocks around it: up to about 3 m away for the 1.5 m, 6 m for the 2.5 m and 10 m for the
+  5 m. Empty or switched off, it does less harm.
 
 ## Configuration
 
@@ -237,8 +272,9 @@ Generator capacity, power and mass are part of the block and are not changed by 
 - **No warp near planets:** warp needs to start outside gravity, and a planet in the route ends it early.
 - **Asteroid fields:** where the route cannot be confirmed in time, the drive brakes as a precaution, which can
   interrupt warp in dense fields.
-- **Ships only:** loose objects and characters outside the ship are not carried along.
-- **First install size:** about 160 MB, mostly generator textures.
+- **Ships only:** loose objects and characters outside the ship are not carried along. An NPC on or inside your ship
+  prevents warp from starting; NPCs elsewhere do not matter.
+- **First install size:** about 250 MB, mostly generator textures.
 
 ## Reporting bugs
 
@@ -253,6 +289,8 @@ The plugin keeps its last 20 diagnostic sessions there (a few MB each) and sends
 
 Code and original content: [MIT](LICENSE) © 2026 Tomáš Chytil. Third-party components and the parts that are not
 covered by the MIT licence: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Thanks to [LordXaosa](https://github.com/LordXaosa) for the fix that keeps distant NPCs from stopping warp.
 
 Built with [Harmony](https://github.com/pardeike/Harmony) and loaded by [Pulsar](https://github.com/SpaceGT/Pulsar).
 Space Engineers 2 is a trademark of Keen Software House; this project is not affiliated with or endorsed by Keen

@@ -1,0 +1,49 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.ConditionalSubPartsDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "cc239034-2839-5fd9-9800-19f93ff53a92",
+    "SubParts": {
+      "e86609b7-1980-5e64-8f34-c65a5adfa316": "abcb8475-fcd2-590f-8869-073a52ad5a93",
+      "afd71ba6-0287-59b0-a864-b3105bdcb39a": "3c498275-8bd7-5555-b612-d64a7d18f1c9"
+    },
+    "MeshPartsToHideWhenActive": [
+      {
+        "Key": "4023b637-bbf8-5411-8a0a-6f060b1503cf",
+        "Value": "Fracture_01-GenCmpMetal_Subpart"
+      },
+      {
+        "Key": "30ca2b32-33df-5b02-91aa-9afb6337902c",
+        "Value": "Fracture_01-GenCopperWound_Subpart"
+      },
+      {
+        "Key": "b6076010-8940-5b08-9040-5f4d0200ff4e",
+        "Value": "Fracture_01-SubspaceRing1_Subpart"
+      },
+      {
+        "Key": "c786c0b3-1cc7-51e0-972b-f7c094eb10a8",
+        "Value": "Fracture_01-SubspaceRing2_Subpart"
+      },
+      {
+        "Key": "9a2bea3c-1f92-56f5-b207-4928fc73555c",
+        "Value": "Fracture_02-GenCmpMetal_Subpart"
+      },
+      {
+        "Key": "82c324f4-2155-5772-992e-cd59344b0a46",
+        "Value": "Fracture_02-GenCopperWound_Subpart"
+      },
+      {
+        "Key": "7964439e-5436-5ab0-99a4-1cc6099ad2be",
+        "Value": "Fracture_02-SubspaceRing1_Subpart"
+      },
+      {
+        "Key": "bf116371-5fa8-5563-884f-0025145c749b",
+        "Value": "Fracture_02-SubspaceRing2_Subpart"
+      }
+    ]
+  }
+}

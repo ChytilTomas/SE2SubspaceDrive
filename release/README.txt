@@ -1,9 +1,9 @@
-Subspace Drive v0.1.0-alpha - Space Engineers 2 plugin
+Subspace Drive v0.2.0 - Space Engineers 2 plugin
 https://github.com/ChytilTomas/SE2SubspaceDrive
 
 Experimental Subspace Drive prototype for Space Engineers 2: three warp levels,
-Subspace Generators (2.5 m and 5 m), Survival energy management and automatic
-emergency braking. Single-player only. Back up the worlds you care about.
+Subspace Generators (1.5 m, 2.5 m and 5 m), Survival energy management and
+automatic emergency braking. Single-player only. Back up the worlds you care about.
 
 Made for Space Engineers 2 build 4.1.1.97 (Steam, Windows).
 
@@ -12,6 +12,10 @@ START
   the plugin. The Subspace Generator blocks are included; no separate mod is
   needed. Do not use this ZIP and the Pulsar plugin loader version at the
   same time.
+
+UPDATE FROM AN OLDER VERSION
+  Unzip into a new folder and use its launch.cmd. Your worlds and the settings
+  in %APPDATA% stay as they are.
 
 CHECK
   Build menu (G) > Movement > Subspace Drive > Subspace Generator.

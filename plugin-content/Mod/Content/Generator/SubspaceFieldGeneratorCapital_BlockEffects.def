@@ -8,9 +8,92 @@
   "$Value": {
     "Guid": "0eb6c0be-4db1-532e-8385-94493a84b403",
     "OnUsedParticleEffects": {
-      "ParticleEffect": "0ad92dc8-70a4-597a-8f3c-098ecc75c1b4",
+      "ParticleEffect": null,
       "Dummy": "587c8d10-a137-56eb-9cad-08faa4c671d2",
       "Scale": 1
+    },
+    "OnDamagedBlockParticleEffect": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "f25d4ebf-a23d-48ba-8a6d-b158e89f3dbe",
+        "3ce2745e-0989-4256-86e6-76d5fa6100b7",
+        "3d39ba93-7995-45ae-b15b-aabc8b7dd504"
+      ],
+      "Changed": [
+        {
+          "Kind": "Update",
+          "Index": 0,
+          "Value": {
+            "ParticleEffects": {
+              "$DeltaEncoded": true,
+              "Keys": [
+                "80f946e0-8968-4032-b911-f0e8bb2820bd"
+              ],
+              "Changed": [
+                {
+                  "Kind": "Update",
+                  "Index": 0,
+                  "Value": {
+                    "ParticleEffect": "427ec84c-0405-4011-8cc7-232c00ab5b3b",
+                    "Scale": 3.0
+                  }
+                }
+              ],
+              "Removed": []
+            }
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 1,
+          "Value": {
+            "ParticleEffects": {
+              "$DeltaEncoded": true,
+              "Keys": [
+                "92d61473-88b0-416b-a1f0-272b0e1c4c8f"
+              ],
+              "Changed": [
+                {
+                  "Kind": "Update",
+                  "Index": 0,
+                  "Value": {
+                    "ParticleEffect": "c1842a82-8c15-41fa-a468-e77257470d7e",
+                    "Scale": 3.0
+                  }
+                }
+              ],
+              "Removed": []
+            }
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 2,
+          "Value": {
+            "ParticleEffects": {
+              "$DeltaEncoded": true,
+              "Keys": [
+                "bcc9898d-7fa6-4625-ab82-9be661c7a94a"
+              ],
+              "Changed": [
+                {
+                  "Kind": "Update",
+                  "Index": 0,
+                  "Value": {
+                    "ParticleEffect": "3ccf2891-968b-47c2-998d-fb60ea82b514",
+                    "Scale": 3.0
+                  }
+                }
+              ],
+              "Removed": []
+            }
+          }
+        }
+      ],
+      "Removed": []
+    },
+    "OnBlockDeathParticleEffect": {
+      "Scale": 1.5
     },
     "OnUseAudio": null
   }

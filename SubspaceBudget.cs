@@ -9,6 +9,8 @@ namespace SE2SubspaceDrive;
 internal sealed record SubspaceSettings
 {
     public const double KilowattSecondsPerSC = 1000;
+    public double CompactCapacity { get; init; } = 500;       // SC; informational, as below
+    public double CompactRecharge { get; init; } = 0.8;       // SC/s (0.8 MW); informational, as below
     public double StandardCapacity { get; init; } = 6000;     // SC; informational: the block definition holds the real value
     public double StandardRecharge { get; init; } = 10;       // SC/s (10 MW); informational, as above
     public double CapitalCapacity { get; init; } = 30000;     // SC; informational, as above
@@ -23,8 +25,9 @@ internal sealed record SubspaceSettings
     /// The saved-charge reference capacity (SC): a generator's charge is written to the world save as a fraction of this fixed
     /// value, never of the block's current capacity, so a capacity change (Capital 24,000 to 30,000 SC) neither creates nor
     /// destroys charge. Standard: 6,000 SC (the native format, unchanged). Capital: 24,000 SC (its capacity until 19 Dec 2026).
+    /// Compact (1.5 m): 500 SC, its first capacity; keep it when the capacity changes.
     /// </summary>
-    public const double StandardSavedReferenceSC = 6000, CapitalSavedReferenceSC = 24000;
+    public const double StandardSavedReferenceSC = 6000, CapitalSavedReferenceSC = 24000, CompactSavedReferenceSC = 500;
 }
 
 /// <summary>Unlimited: normal Creative (a generator is still required). Accounting: Survival, or an armed development test.</summary>

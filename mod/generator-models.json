@@ -35,54 +35,62 @@
       0.125
     ],
     "fracturedParts": [
+      "Fracture_01-GenCopperWound",
+      "Fracture_01-GenCopperWound_Subpart",
+      "Fracture_01-GenGunmetal",
+      "Fracture_01-GenPaint",
       "Fracture_01-GenStdMetal",
-      "Fracture_01-GenStdMetalB",
-      "Fracture_01-GenStdMetalC",
       "Fracture_01-GenStdMetal_Subpart",
+      "Fracture_01-GenSteel",
       "Fracture_01-SubspaceRing1_Subpart",
       "Fracture_01-SubspaceRing2_Subpart",
       "Fracture_01-SubspaceStatus",
+      "Fracture_02-GenCopperWound",
+      "Fracture_02-GenCopperWound_Subpart",
+      "Fracture_02-GenGunmetal",
+      "Fracture_02-GenPaint",
       "Fracture_02-GenStdMetal",
-      "Fracture_02-GenStdMetalB",
-      "Fracture_02-GenStdMetalC",
       "Fracture_02-GenStdMetal_Subpart",
+      "Fracture_02-GenSteel",
       "Fracture_02-SubspaceRing1_Subpart",
       "Fracture_02-SubspaceRing2_Subpart",
       "Fracture_02-SubspaceStatus"
     ],
     "hideWhenActive": [
+      "Fracture_01-GenCopperWound_Subpart",
       "Fracture_01-GenStdMetal_Subpart",
       "Fracture_01-SubspaceRing1_Subpart",
       "Fracture_01-SubspaceRing2_Subpart",
+      "Fracture_02-GenCopperWound_Subpart",
       "Fracture_02-GenStdMetal_Subpart",
       "Fracture_02-SubspaceRing1_Subpart",
       "Fracture_02-SubspaceRing2_Subpart"
     ],
     "triangles": {
       "base": [
-        22103,
-        6057,
-        2677,
-        248,
+        20014,
+        5595,
+        2449,
+        328,
         24
       ],
       "fractured": [
-        35967,
-        8087,
-        3369,
-        568,
+        31966,
+        7282,
+        2970,
+        648,
         24
       ],
       "rings": [
         [
-          6222,
-          431,
+          5052,
+          651,
           96,
           32
         ],
         [
-          7546,
-          723,
+          6820,
+          407,
           128,
           32
         ]
@@ -90,23 +98,23 @@
     },
     "materials": {
       "base": [
-        4,
-        4,
-        4,
-        3,
+        6,
+        6,
+        6,
+        1,
         1
       ],
       "fractured": [
+        10,
+        10,
         7,
-        7,
-        5,
-        4,
+        2,
         1
       ],
       "rings": [
         [
-          2,
-          2,
+          3,
+          3,
           1,
           1
         ],
@@ -123,35 +131,29 @@
       0.0128
     ]
   },
-  "Capital": {
-    "name": "SubspaceFieldGeneratorCapital",
+  "Advanced": {
+    "name": "SubspaceFieldGeneratorAdvanced",
     "sizeMetres": 5,
     "cells": 20,
     "models": {
-      "base": "ddbba3c3-53c7-573d-bd2d-cb6e1ca0e651",
-      "fractured": "37fe94c4-e73c-5410-9ff4-6cf637c920ef",
-      "damaged": "8af6a2fb-b062-562a-a78f-a1f5120b2a5e",
+      "base": "19a28086-e192-5275-8582-460fb7cd2a0e",
+      "fractured": "a75d149c-26eb-5a0b-9844-c6b40d1ac7fd",
+      "damaged": "310d8bee-1b1e-54e5-9806-3d48d06d3059",
       "rings": [
-        "2bf9f841-d0ab-5c96-87e4-c455f2cd4da6",
-        "cc312762-ff17-5bc5-8860-2d243c1c99c6",
-        "7cdfe5cf-3af2-5032-a933-6b6d25ae1025"
+        "79044193-b190-5433-bf61-8798fcb2758e",
+        "f1d99691-5903-5b6f-a79f-46b90708fd69"
       ]
     },
     "ringAxes": [
       [
         0,
-        0,
-        -1
+        -1,
+        0
       ],
       [
         1,
         0,
         0
-      ],
-      [
-        0,
-        0,
-        -1
       ]
     ],
     "pivot": [
@@ -165,67 +167,213 @@
       0.125
     ],
     "fracturedParts": [
-      "Fracture_01-GenCapMetal",
-      "Fracture_01-GenCapMetalB",
-      "Fracture_01-GenCapMetalC",
-      "Fracture_01-GenCapMetal_Subpart",
+      "Fracture_01-GenAdvMetal",
+      "Fracture_01-GenAdvMetalB",
+      "Fracture_01-GenAdvMetalC",
+      "Fracture_01-GenAdvMetal_Subpart",
+      "Fracture_01-GenCopperWound",
+      "Fracture_01-GenCopperWound_Subpart",
+      "Fracture_01-GenGunmetal",
+      "Fracture_01-GenPaint",
+      "Fracture_01-GenSteel",
       "Fracture_01-SubspaceRing1_Subpart",
       "Fracture_01-SubspaceRing2_Subpart",
-      "Fracture_01-SubspaceRing3_Subpart",
       "Fracture_01-SubspaceStatus",
-      "Fracture_02-GenCapMetal",
-      "Fracture_02-GenCapMetalB",
-      "Fracture_02-GenCapMetalC",
-      "Fracture_02-GenCapMetal_Subpart",
+      "Fracture_02-GenAdvMetal",
+      "Fracture_02-GenAdvMetalB",
+      "Fracture_02-GenAdvMetalC",
+      "Fracture_02-GenAdvMetal_Subpart",
+      "Fracture_02-GenCopperWound",
+      "Fracture_02-GenCopperWound_Subpart",
+      "Fracture_02-GenGunmetal",
+      "Fracture_02-GenPaint",
+      "Fracture_02-GenSteel",
       "Fracture_02-SubspaceRing1_Subpart",
       "Fracture_02-SubspaceRing2_Subpart",
-      "Fracture_02-SubspaceRing3_Subpart",
       "Fracture_02-SubspaceStatus"
     ],
     "hideWhenActive": [
-      "Fracture_01-GenCapMetal_Subpart",
+      "Fracture_01-GenAdvMetal_Subpart",
+      "Fracture_01-GenCopperWound_Subpart",
       "Fracture_01-SubspaceRing1_Subpart",
       "Fracture_01-SubspaceRing2_Subpart",
-      "Fracture_01-SubspaceRing3_Subpart",
-      "Fracture_02-GenCapMetal_Subpart",
+      "Fracture_02-GenAdvMetal_Subpart",
+      "Fracture_02-GenCopperWound_Subpart",
       "Fracture_02-SubspaceRing1_Subpart",
-      "Fracture_02-SubspaceRing2_Subpart",
-      "Fracture_02-SubspaceRing3_Subpart"
+      "Fracture_02-SubspaceRing2_Subpart"
     ],
     "triangles": {
       "base": [
-        35436,
-        10753,
-        4760,
-        216,
+        38550,
+        12584,
+        5319,
+        504,
         24
       ],
       "fractured": [
-        65569,
-        14352,
-        5727,
-        712,
+        60289,
+        15784,
+        6443,
+        1188,
         24
       ],
       "rings": [
         [
-          10749,
-          2009,
-          814,
-          128,
+          13129,
+          3818,
+          1298,
+          344,
           32
         ],
         [
-          8275,
-          598,
-          96,
+          8230,
+          2768,
+          990,
+          176,
+          32
+        ]
+      ]
+    },
+    "materials": {
+      "base": [
+        8,
+        8,
+        8,
+        3,
+        1
+      ],
+      "fractured": [
+        12,
+        12,
+        9,
+        4,
+        1
+      ],
+      "rings": [
+        [
+          3,
+          3,
+          3,
+          1,
+          1
+        ],
+        [
+          3,
+          3,
+          3,
+          1,
+          1
+        ]
+      ]
+    },
+    "clearance": [
+      0.0191,
+      0.0058
+    ]
+  },
+  "Compact": {
+    "name": "SubspaceFieldGeneratorCompact",
+    "sizeMetres": 1.5,
+    "cells": 96,
+    "models": {
+      "base": "5f56ed61-8451-5eab-89ef-28592c7ab336",
+      "fractured": "4c3cdbeb-6776-5349-a898-90d56c4023f2",
+      "damaged": "f4855cfd-f5e7-5668-8b0d-d2ab3627078f",
+      "rings": [
+        "bd919587-e735-53e4-9e49-ba177cc915c4",
+        "20d56647-9e5f-5aa4-ae5a-08208eb7c12e"
+      ]
+    },
+    "ringAxes": [
+      [
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "pivot": [
+      0.125,
+      0.125,
+      0.125
+    ],
+    "terminal": [
+      0.125,
+      0.125,
+      0.125
+    ],
+    "size": [
+      1,
+      1,
+      1.5
+    ],
+    "terminals": [
+      [
+        0.627,
+        0.125,
+        -0.543
+      ],
+      [
+        0.627,
+        0.125,
+        0.793
+      ]
+    ],
+    "siblings": true,
+    "fracturedParts": [
+      "Fracture_01-GenCmpMetal",
+      "Fracture_01-GenCmpMetal_Subpart",
+      "Fracture_01-GenCopperBar",
+      "Fracture_01-GenCopperWound_Subpart",
+      "Fracture_01-SubspaceRing1_Subpart",
+      "Fracture_01-SubspaceRing2_Subpart",
+      "Fracture_01-SubspaceStatus",
+      "Fracture_02-GenCmpMetal",
+      "Fracture_02-GenCmpMetal_Subpart",
+      "Fracture_02-GenCopperBar",
+      "Fracture_02-GenCopperWound_Subpart",
+      "Fracture_02-SubspaceRing1_Subpart",
+      "Fracture_02-SubspaceRing2_Subpart",
+      "Fracture_02-SubspaceStatus"
+    ],
+    "hideWhenActive": [
+      "Fracture_01-GenCmpMetal_Subpart",
+      "Fracture_01-GenCopperWound_Subpart",
+      "Fracture_01-SubspaceRing1_Subpart",
+      "Fracture_01-SubspaceRing2_Subpart",
+      "Fracture_02-GenCmpMetal_Subpart",
+      "Fracture_02-GenCopperWound_Subpart",
+      "Fracture_02-SubspaceRing1_Subpart",
+      "Fracture_02-SubspaceRing2_Subpart"
+    ],
+    "triangles": {
+      "base": [
+        14042,
+        2565,
+        744,
+        32
+      ],
+      "fractured": [
+        16355,
+        5102,
+        1176,
+        24
+      ],
+      "rings": [
+        [
+          5544,
+          810,
+          264,
           32
         ],
         [
-          10981,
-          2639,
-          961,
-          160,
+          5539,
+          837,
+          264,
           32
         ]
       ]
@@ -234,44 +382,33 @@
       "base": [
         4,
         4,
-        4,
-        3,
+        2,
         1
       ],
       "fractured": [
-        8,
-        8,
-        5,
-        4,
+        7,
+        7,
+        2,
         1
       ],
       "rings": [
         [
-          2,
-          2,
-          2,
+          3,
+          3,
           1,
           1
         ],
         [
-          2,
-          2,
-          1,
-          1
-        ],
-        [
-          2,
-          2,
-          2,
+          3,
+          3,
           1,
           1
         ]
       ]
     },
     "clearance": [
-      0.0316,
-      0.0317,
-      0.028
+      0.0053,
+      0.0053
     ]
   }
 }

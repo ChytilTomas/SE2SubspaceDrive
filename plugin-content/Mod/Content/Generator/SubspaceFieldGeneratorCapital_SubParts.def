@@ -12,8 +12,12 @@
     },
     "MeshPartsToHideWhenActive": [
       {
-        "Key": "2cfb5d57-1331-5ca6-bf98-7940fb8cebba",
-        "Value": "Fracture_01-GenCapMetal_Subpart"
+        "Key": "475b68d2-7db5-51a5-b45c-e89e2aae8c08",
+        "Value": "Fracture_01-GenAdvMetal_Subpart"
+      },
+      {
+        "Key": "8ce39712-a0ee-5b28-8892-dcfdea308b64",
+        "Value": "Fracture_01-GenCopperWound_Subpart"
       },
       {
         "Key": "f8ea8859-2269-531b-9a5c-e7108d3241ac",
@@ -24,12 +28,12 @@
         "Value": "Fracture_01-SubspaceRing2_Subpart"
       },
       {
-        "Key": "0c4cc879-0950-5e6a-8173-e07ae61fad17",
-        "Value": "Fracture_01-SubspaceRing3_Subpart"
+        "Key": "fb03b399-de9f-587e-b0cb-543cdade62a7",
+        "Value": "Fracture_02-GenAdvMetal_Subpart"
       },
       {
-        "Key": "91c7cf29-6321-5e82-83b0-3666d0ededb8",
-        "Value": "Fracture_02-GenCapMetal_Subpart"
+        "Key": "9e02e24b-ddf1-5cdf-a404-4bc2e7f659aa",
+        "Value": "Fracture_02-GenCopperWound_Subpart"
       },
       {
         "Key": "e0efff4e-efc0-5c36-b5d7-05c8fa3bb422",
@@ -38,10 +42,6 @@
       {
         "Key": "31e051de-6bf1-5234-9150-d14322a479c6",
         "Value": "Fracture_02-SubspaceRing2_Subpart"
-      },
-      {
-        "Key": "3201d846-286f-5088-a27e-f240f692df30",
-        "Value": "Fracture_02-SubspaceRing3_Subpart"
       }
     ]
   }

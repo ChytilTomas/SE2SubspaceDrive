@@ -205,12 +205,12 @@ function state(v,variant){const s=v.state||'ready',k=v.coreGlow??1,cap=variant==
  return {core,glow:{fil,status:s==='off'?C.off:s==='charging'?C.amber:acc,warn:C.off,ring:s==='off'?C.off:s==='charging'?C.amber.map(x=>x*.6):acc.map(x=>x*.8),
   c1:c[0]?col:C.off,c2:c[1]?col:C.off,c3:c[2]?col:C.off,c4:c[3]?col:C.off}};}
 let sets=[];
-// ?scene=Standard|Capital|both ; both: side by side at one scale, bottoms level.
+// ?scene=Standard|Advanced|both ; both: side by side at one scale, bottoms level.
 (async()=>{try{const scene=Q.get('scene')||'both',gap=+(Q.get('gap')||1.2);
  const man=await (await fetch('/repo/mod/generator-models.json')).json();
- const V={Standard:{n:'SubspaceFieldGenerator',H:1.25},Capital:{n:'SubspaceFieldGeneratorCapital',H:2.5}};
+ const V={Standard:{n:'SubspaceFieldGenerator',H:1.25},Advanced:{n:'SubspaceFieldGeneratorAdvanced',H:2.5}};
  for(const k in V){V[k].rings=man[k].ringAxes.length;V[k].axes=man[k].ringAxes.map(([x,y,z])=>[x,-y,-z]);V[k].pivot=-(man[k].pivot[2]-.125);}
- const names=scene==='both'?['Standard','Capital']:[scene];const lod=Q.get('lod')?'_LOD'+Q.get('lod'):'';
+ const names=scene==='both'?['Standard','Advanced']:[scene];const lod=Q.get('lod')?'_LOD'+Q.get('lod'):'';
  const total=names.reduce((s,n)=>s+2*V[n].H,0)+gap*(names.length-1);let x=-total/2;
  for(const n of names){const d=`/repo/mod/SubspaceDrive/Assets/Generator/Models/${n}/${V[n].n}`;
   sets.push({name:n,axes:V[n].axes,pivot:V[n].pivot,x:x+V[n].H,z:V[n].H-2.5*(names.length>1?1:V[n].H/2.5),base:await fbx(d+lod+'.fbx'),

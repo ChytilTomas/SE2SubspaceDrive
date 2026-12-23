@@ -290,6 +290,7 @@ internal static class Hooks
         _enabled = true;
         AutotestDriver.Poll();
         WarpEffects.CheckSession(Sessions.Client);
+        GeneratorAudio.CheckSession(Sessions.Client);
     });
 
     public static void Stop()
@@ -307,6 +308,7 @@ internal static class Hooks
         NativeWarpSpeed.Clear();
         WarpEffects.Clear();
         GeneratorAudio.Stop("plugin stopped");
+        GeneratorSingularity.Stop();
         SubspaceEnergy.Shutdown();      // 6.5-9: no generator stays suspended
     }
 
@@ -357,6 +359,15 @@ internal static class Hooks
             bool passengerActivity = FreePilot.Activity(server);
             ReleaseProbe.Tick(server, Busy || _idle != null, () => FindRestGrids(server), d => passengerActivity || FlightInputActive(d));   // Phase 6B: read-only release diagnostics
             PassengerProbe.Tick(server, RunPhase(), _run?.Assembly.Grids, () => ControlledAssembly(server, out _)?.Grids, _idle != null);   // Phase 6D-0: read-only
+            // A key press without a ship to warp is dropped here, silently. Braking and the other safety functions never pass this gate.
+            if (toggle != null || cycle)
+            {
+                var seat = SeatedPilot(server);
+                bool Eligible() => HasEligible(server, seat!.Value);
+                if (!WarpKeyGate.Toggle(seat != null, _run != null, Eligible))
+                    toggle = null;
+                cycle = cycle && WarpKeyGate.Cycle(seat != null, Eligible);
+            }
             // Phase 5: a physical warp key press always wins over the autotest, which stops.
             if (toggle != null)
                 AutotestDriver.Abort("warp key pressed by the pilot");
@@ -397,14 +408,16 @@ internal static class Hooks
         bool cycleHeld = keyboard?.GetDigitalState(Keyboard.Cycle) == true;
         bool armHeld = keyboard?.GetDigitalState(Keyboard.Autotest) == true;
         bool acceptsInput = window.IsActive && !window.ShowCursor && !_stopped;
-        bool toggle = acceptsInput && held && !_keyDown;
+        // Only from the control seat: the cockpit is among what the local player controls, and no spectator camera is above it.
+        bool piloting = (held || cycleHeld) && NativeWarpSpeed.Piloting(client);
+        bool toggle = WarpKeyGate.Pressed(held, _keyDown, acceptsInput, piloting);
         if (_keyDown && !held)
             Interlocked.Increment(ref _releaseSeq);
-        _keyHeld = acceptsInput && held;
+        _keyHeld = acceptsInput && held && piloting;
         var cockpit = NativeWarpSpeed.ObserveCockpit(client, toggle);
         if (toggle && Sessions.Server is { } server)
             Interlocked.Exchange(ref _toggleFor, new ToggleRequest(server, cockpit));
-        else if (acceptsInput && cycleHeld && !_cycleKeyDown)
+        else if (WarpKeyGate.Pressed(cycleHeld, _cycleKeyDown, acceptsInput, piloting))
             Interlocked.Exchange(ref _cycleFor, Sessions.Server);
         if (acceptsInput && armHeld && !_armKeyDown)
             Interlocked.Exchange(ref _autotestFor, Sessions.Server);
@@ -413,6 +426,24 @@ internal static class Hooks
         _armKeyDown = armHeld;
         WarpEffects.UpdateClient(client, acceptsInput);
     }
+
+    /// <summary>The character that pilots a ship from a cockpit now, and that ship's grid.</summary>
+    private static (Entity Pilot, Entity Grid)? SeatedPilot(Session server)
+    {
+        var characters = new List<Entity>();
+        server.TryFillAliveCharacters(characters);
+        foreach (var character in characters)
+            if (character.Components.OfType<SeatableComponent>().FirstOrDefault()?.CurrentSeat is SeatComponent { Parent: { } grid } seat &&
+                seat.Pilot == character && seat.Entity.Components.OfType<CockpitComponent>().Any())
+                return (character, grid);
+        return null;
+    }
+
+    /// <summary>A generator the charge pool accepts on the ship or what is attached to it (a running warp: on its own fixed assembly, by the
+    /// in-transit rule). A ship that cannot travel now counts with its own grid, so its refusal is still shown.</summary>
+    private static bool HasEligible(Session server, (Entity Pilot, Entity Grid) seat) =>
+        _run is { } run ? SubspaceEnergy.HasEligible(server, run.Assembly.Grids, seat.Pilot, run.Started)
+            : SubspaceEnergy.HasEligible(server, ShipAssembly.Find(server, server.Get<IPhysics>(), seat.Pilot, seat.Grid, out _)?.Grids ?? [seat.Grid], seat.Pilot, false);
 
     private static class Keyboard
     {

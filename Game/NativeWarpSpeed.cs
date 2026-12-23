@@ -3,6 +3,7 @@ using Keen.Game2.Client.GameSystems.PlayerControl;
 using Keen.Game2.Client.UI.HUD.Cockpit;
 using Keen.Game2.Client.UI.HUD.Movement;
 using Keen.Game2.Client.WorldObjects.CubeBlocks.Cockpit;
+using Keen.Game2.Client.WorldObjects.Spectators;
 using Keen.Game2.Simulation.Utils;
 using Keen.VRage.Core.Game.Components;
 using Keen.VRage.Core.Game.Systems;
@@ -55,6 +56,11 @@ internal static class NativeWarpSpeed
         Volatile.Write(ref _localCockpit, cockpit);
         return cockpit;
     }
+
+    /// <summary>Client: the local player controls a cockpit now, not a spectator camera opened from it.</summary>
+    public static bool Piloting(Session client) =>
+        client.SessionComponents.TryGet<ClientPlayersSessionComponent>()?.LocalPlayerController is { } controller &&
+        controller.GetTopControllable<CockpitControllableComponent>() != null && controller.GetTopControllable() is not SpectatorComponent;
 
     /// <summary>Every transit step (server): the commanded warp speed along the route direction.</summary>
     public static void Publish(Vector3D direction, double speed)

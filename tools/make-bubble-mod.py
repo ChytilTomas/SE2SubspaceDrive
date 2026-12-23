@@ -23,7 +23,14 @@ ENGINE_FIELD_STATE = '6566e25c-7571-4f2b-b74b-3298226a80e6'   # Engine material 
 MOD_PROJECT = '5d483f83-906e-5885-a86d-5d54d3bbf8e7'          # mod/SubspaceDrive/SubspaceDrive.vrgproj
 # Mod material states: the engine safe-zone vertex shader with our pixel shaders (mod/SubspaceDrive/Shaders/subspace).
 STATES = {'Field': (f'{MOD_PROJECT}:subspace\\warpfieldvertex.hlsl', 'warpfieldpixel.hlsl'),
-          'Lens': (f'{MOD_PROJECT}:subspace\\warplensvertex.hlsl', 'warplenspixel.hlsl')}
+          'Lens': (f'{MOD_PROJECT}:subspace\\warplensvertex.hlsl', 'warplenspixel.hlsl'),
+          'Core': (f'{MOD_PROJECT}:subspace\\corevertex.hlsl', 'corepixel.hlsl'),      # the 2.5 m generator's singularity
+          'Core5': (f'{MOD_PROJECT}:subspace\\corevertex.hlsl', 'core5pixel.hlsl'),    # the redesigned 5 m generator's
+          'Core15': (f'{MOD_PROJECT}:subspace\\corevertex.hlsl', 'core15pixel.hlsl')}  # the 1.5 m generator's
+CORE_SCALE = 0.4242       # radius (m) of the singularity's drawn sphere: 1 % over the marched one (corepixel.hlsl CORE_R .42), inside the inner ring's .435
+CORE5_SCALE = 1.1716      # 5 m: 1 % over core5pixel.hlsl's 1.16 m, inside the inner ring's 1.229 m
+CORE15_SCALE = 0.40287    # 1.5 m: 1 % over core15pixel.hlsl's .3987 m (CORE_RX x CORE_K), inside the glass (.458 m); the emitter tips (.384 m) reach into it
+CORE_EXPOSURE = 1.5       # brightness of the core's own light in the scene buffer (tune by eye in game)
 
 # style: emissive pattern, wave field, material numbers. Speeds are texcoord units per second (negative V: flow bow -> stern).
 # Template ranges (validated at load): RefractiveIndex 0.9..1.1, EmissivityStrength and HighlightStrength 0..10,
@@ -83,15 +90,15 @@ LENS = {
 LEVELS = {
     1: dict(tint='#087E91', dark=0.15, influence=0.15, streak_tint=(0.75, 0.95, 1.00), gain=1.00, rate=0.30, length=0.10, near_density=0.153),
     2: dict(tint='#1745B8', dark=0.30, influence=0.22, streak_tint=(0.70, 0.85, 1.00), gain=1.15, rate=0.50, length=0.14, near_density=0.221),
-    3: dict(tint='#50208C', dark=0.45, influence=0.32, streak_tint=(0.85, 0.75, 1.00), gain=1.30, rate=0.80, length=0.18, near_density=0.289),
+    3: dict(tint='#5D388C', dark=0.52, influence=0.30, streak_tint=(0.85, 0.75, 1.00), gain=1.30, rate=0.80, length=0.18, near_density=0.289),
 }
 STREAK_RATE = {'Form': 0.18, 'Warp1': LEVELS[1]['rate'], 'Warp2': LEVELS[2]['rate'], 'Warp3': LEVELS[3]['rate'], 'Emergency': 0.9}
 EMERGENCY = dict(tint='#B03A10', dark=0.28, influence=0.12, streak_tint=(1.00, 0.55, 0.25))
 GRADE_STAR = (0.45, 1.6)        # luminance range over which bright stars and emissives leave the grade
 GRADE_OBSTACLE_SHARE = 0.35     # grade kept next to real obstacles
 STREAK_EXPOSURE = 1.5           # streak brightness against the lit scene buffer (HDR): tune by eye
-NEAR_BRIGHTNESS = 0.74          # near streaks: brightness against the fine ones (was 1.6) ...
-NEAR_WIDTH = 0.032              # ... and thickness in lane widths (was 0.09)
+NEAR_BRIGHTNESS = 0.62          # near streaks: brightness against the fine ones (was 1.6, then 0.74) ...
+NEAR_WIDTH = 0.024              # ... and thickness in lane widths (was 0.09, then 0.032)
 
 # Subspace aurora (warplenspixel.hlsl). Per level, interpolated by the subspace depth:
 #   intensity: brightness;  coverage 0..1: share of the sky with curtains (sparse -> broad);  turbulence: domain warp and swirl;
@@ -113,8 +120,9 @@ AURORA = {
             palette=('#087E91', '#16B8BD', '#75E5E8', '#75E5E8'), accent='#A8F4F0'),
     2: dict(intensity=1.30, coverage=0.45, turbulence=0.65, layers=(0.7, 1.0, 0.6, 0.35),
             palette=('#102D87', '#245DE0', '#21BCE8', '#21BCE8'), accent='#5CE0E8'),
-    3: dict(intensity=1.65, coverage=0.55, turbulence=1.00, layers=(0.7, 1.0, 1.0, 0.85),
-            palette=('#24104D', '#50208C', '#8650DB', '#BE83F5'), accent='#D060D0'),
+    # Warp III: a little less saturated than the first cut (#50208C .. #D060D0), sparser curtains with darker space between.
+    3: dict(intensity=1.65, coverage=0.42, turbulence=1.00, layers=(0.7, 1.0, 1.0, 0.85),
+            palette=('#22163D', '#5D388C', '#996FDB', '#CA9CF5'), accent='#C079D0'),
 }
 AURORA_EMERGENCY = ('#3A0606', '#D01E14', '#FF7A18', '#FFC060')   # dark amber / crimson
 
@@ -369,7 +377,10 @@ def main():
                     "VertexStream1Type": "VRage:Keen.VRage.Render.Data.VertexFormat.VertexFormatNormalTangentPacked",
                     "VertexStream2Type": "VRage:Keen.VRage.Core.Render.Data.VertexFormatNull",
                     "OrderLayer": "None", "OrderLayerOffset": 0, "Blend": "Disable",
-                    "Flags": "StateZReadEnabled, PassTransparent", "Options": [], "DebugViews": []},
+                    # Field: no hardware depth test. warpfieldpixel.hlsl does its own against the depth buffer (the currents as
+                    # before); a fragment behind the hull only lights the hull's own surface (the phase front, also with the
+                    # camera inside the field, where the only fragment is the far side).
+                    "Flags": "PassTransparent" if key == 'Field' else "StateZReadEnabled, PassTransparent", "Options": [], "DebugViews": []},
                    {"System.Runtime": "1.0.0.0", "VRage": "2.0.1.1811"})
     TEXB = {"System.Runtime": "1.0.0.0", "VRage": "2.0.1.5612"}
 
@@ -466,6 +477,31 @@ def main():
         models[(name, 'lens')] = g(f'Bubble.lens.model.{name}')
         asset_meta(path, models[(name, 'lens')])
 
+    # the generators' singularities (Game/GeneratorSingularity.cs): the unit sphere at its real size, corepixel.hlsl, core5pixel.hlsl and core15pixel.hlsl; the textures are unused
+    for core, stem, scale in (('Core', 'SubspaceSingularity', CORE_SCALE), ('Core5', 'SubspaceSingularity5', CORE5_SCALE), ('Core15', 'SubspaceSingularity15', CORE15_SCALE)):
+        core_material = g(f'{core}.material')
+        definition(os.path.join(mat, f'{stem}.def'),
+                   "VRage:Keen.VRage.Core.Render.Materials.Templates.SafeZoneFieldMaterialDefinitionObjectBuilder",
+                   {"Guid": core_material, "DefaultState": state_ids[core], "PinTextures": False, "CustomTexelDensity": None,
+                    "OpacityTexture": '{G}' + g('Bubble.comptex.Form.Opacity'), "NormalRoughnessTexture": '{G}' + g('Bubble.comptex.Form.NR'),
+                    "OpacityTextureFar": None, "NormalRoughnessTextureFar": None,
+                    "RefractiveIndex": 1.0, "EmissivityStrength": CORE_EXPOSURE, "CollisionHighlightDistance": 0.1, "HighlightStrength": 0.0,
+                    "HighlightFalloffPower": 1.0, "AnimationSpeed": {"X": 0.0, "Y": 0.0}, "AnimationSpeedFar": {"X": 0.0, "Y": 0.0},
+                    "UVScale": {"X": 1.0, "Y": 1.0}, "UVScaleFar": {"X": 1.0, "Y": 1.0},
+                    "EdgeSmoothness": 0.1, "TransitionCloseDistance": 0.0, "TransitionFarDistance": 0.0}, BUNDLES)
+        path = os.path.join(mdl, f'{stem}.model')
+        write_json(path, {"$Bundles": {"System.Runtime": "1.0.0.0", "VRage": "2.0.1.4511"},
+                          "$Type": "VRage:Keen.VRage.ContentPipeline.Models.ModelAssetData",
+                          "$Value": {"MaterialAssignments": [{"MaterialName": "SubspaceBubble", "MaterialReference": core_material}],
+                                     "MaterialStateOverrides": [],
+                                     "GeometryAssets": [{"AssetReference": '{G}' + fid, "UsedMaterials": ["SubspaceBubble"],
+                                                         "Transformations": {"Translation": {"X": 0, "Y": 0, "Z": 0},
+                                                                             "Rotation": {"X": 0, "Y": 0, "Z": 0}, "Scale": scale}}
+                                                        for fid in fbx_ids[1.0]],
+                                     "SnapToGrid": False, "SuggestedModelSize": None,
+                                     "CollisionShapesAsset": {"AssetReference": None, "GroupsByFracture": []}}})
+        asset_meta(path, g(f'{core}.model'))
+
     lens_rows = '\n'.join(f'        new("{models[(n, "lens")]}"),   // {n}' for n in STYLES)
     rows = '\n'.join('        [' + ', '.join(f'new("{models[(n, a)]}")' for a in ASPECTS) + f'],   // {n}' for n in STYLES)
     with open(os.path.join(REPO, 'Game', 'BubbleAssets.cs'), 'w', encoding='utf-8', newline='\n') as f:
@@ -490,6 +526,13 @@ internal static class BubbleAssets
     [
 {lens_rows}
     ];
+
+    /// <summary>Singularity of the 2.5 m generator (sphere at its real size, mod shader corepixel.hlsl).</summary>
+    public static readonly Guid Singularity = new("{g('Core.model')}");
+    /// <summary>Singularity of the redesigned 5 m generator (core5pixel.hlsl).</summary>
+    public static readonly Guid Singularity5 = new("{g('Core5.model')}");
+    /// <summary>Singularity of the 1.5 m generator (core15pixel.hlsl).</summary>
+    public static readonly Guid Singularity15 = new("{g('Core15.model')}");
 }}
 """)
     # contact sheet for review (not part of the mod)

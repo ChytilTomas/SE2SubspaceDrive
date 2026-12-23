@@ -7,15 +7,13 @@ namespace WarpMotion.Tests;
 public class FreePilotTests
 {
     [Theory]
-    [InlineData(false, true, false, false)]
-    [InlineData(false, false, true, false)]
-    [InlineData(false, true, true, false)]
-    [InlineData(true, false, false, true)]
-    [InlineData(true, false, true, true)]
-    [InlineData(false, false, false, true)]
-    public void C7_skips_only_NPCs(bool player, bool npc, bool scripted, bool stop)
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]    // also a mission NPC the game gave to the player
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]    // a player or an unknown character
+    public void C7_skips_only_NPCs(bool npc, bool scripted, bool stop)
     {
-        int others = FreePilotCheck.BlocksC7(player, npc, scripted) ? 1 : 0;
+        int others = FreePilotCheck.BlocksC7(npc, scripted) ? 1 : 0;
         var result = FreePilotCheck.Before(true, true, others, false, false, false, 0);
         Assert.Equal(stop ? SeatStep.StopShort : SeatStep.Relocate, result.Step);
     }

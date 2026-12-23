@@ -224,6 +224,7 @@ internal static class WarpEffects
             var settings = sample?.Settings ?? charge?.Settings ?? ending?.Settings;
             float intensity = settings?.VisualIntensity ?? 0;
             bool field = UpdateField(sample, charge, ending, intensity);
+            WarpCamera.Frame(client, field ? _lastLook : null, paused);
             if (sample != null)
                 SubspaceLens.Update(!paused && !field, sample.Shown, sample.Emergency, 0, paused ? 0.4 : 0.85, intensity);
             else if (charge != null)
@@ -257,6 +258,7 @@ internal static class WarpEffects
         }
         if (sample != null && target?.Run == sample.Run)
         {
+            _chargeEnergy = _chargeRelease = 0;
             if (_engagedRun != sample.Run)
             {
                 _engagedRun = sample.Run;
@@ -279,20 +281,46 @@ internal static class WarpEffects
             else
                 look = WarpBubble.Travel(sample.Level, Stopwatch.GetElapsedTime(_engagedAt).TotalSeconds, sample.Fraction,
                     sample.Braking, sample.Emergency, WarpBubble.DepthOf(sample.Speed));
-            WarpBubble.Show(sample.Run, target.Cockpit, target.Box, sample.Direction, look == null ? null : Scaled(look.Value, intensity));
+            _lastLook = look == null ? null : Scaled(look.Value, intensity);
+            WarpBubble.Show(sample.Run, target.Cockpit, target.Box, sample.Direction, _lastLook);
         }
         else if (charge != null && target?.Run == charge.Run)
-            WarpBubble.Show(charge.Run, target.Cockpit, target.Box, charge.Direction,
-                Scaled(WarpBubble.Charging(charge.Level, ChargeProgress(charge)), intensity));
+        {
+            // Activated again while a cancel was still dissipating: the new charge carries on from what is still shown (its
+            // energy and outward drift fade over CarrySeconds under the new build), so nothing resets or pops.
+            if (_chargeStart != charge.Start)
+                (_chargeStart, _carry, _carryRelease) = (charge.Start, _chargeRelease > 0 ? _chargeEnergy : 0, _chargeRelease);
+            float fade = 1 - (float)Math.Clamp(Stopwatch.GetElapsedTime(charge.Start).TotalSeconds / WarpBubble.CarrySeconds, 0, 1);
+            fade *= fade * (3 - 2 * fade);
+            double progress = ChargeProgress(charge);
+            var look = WarpBubble.Charging(charge.Level, progress, _carry * fade, _carryRelease * fade);
+            (_chargeEnergy, _chargeRelease) = (Math.Max(look.Charge, 0), 0);
+            (_chargePulse, _chargePalette) = (WarpBubble.ChargePulse(progress), WarpBubble.ChargePalette(progress));
+            WarpBubble.Show(charge.Run, target.Cockpit, target.Box, charge.Direction, _lastLook = Scaled(look, intensity));
+        }
         else if (ending != null)
         {
-            var end = ending.ExitStamp != 0 && !ending.Emergency
+            // A cancelled charge dissipates from the energy it had reached (cancellation itself is immediate; only this lingers).
+            if (_cancelOf != ending)
+                (_cancelOf, _cancelFrom, _cancelPulse, _cancelPalette) =
+                    (ending, ending.Kind == UndertowEnd.Cancel ? _chargeEnergy : 0, _chargePulse, _chargePalette);
+            double since = Stopwatch.GetElapsedTime(ending.At).TotalSeconds;
+            var end = _cancelFrom > 0.001f
+                ? WarpBubble.Dissipating(ending.Level, _cancelFrom, since, _cancelPulse, _cancelPalette)
+                : ending.ExitStamp != 0 && !ending.Emergency
                 ? WarpBubble.Exit(ending.Level, Stopwatch.GetElapsedTime(ending.ExitStamp).TotalSeconds, WarpAudio.ExitImpact, ending.ExitEnd)
-                : WarpBubble.Ending(ending.Kind, ending.Level, ending.Emergency, Stopwatch.GetElapsedTime(ending.At).TotalSeconds);
-            WarpBubble.Hold(end is { } look ? Scaled(look, intensity) : null);
+                : WarpBubble.Ending(ending.Kind, ending.Level, ending.Emergency, since);
+            float released = (float)Math.Clamp(since / WarpBubble.CancelSeconds, 0, 1);
+            (_chargeEnergy, _chargeRelease) = end is { Charge: >= 0 } dissipating
+                ? (dissipating.Charge, released * released * (3 - 2 * released)) : (0, 0);
+            _lastLook = end is { } look ? Scaled(look, intensity) : null;
+            WarpBubble.Hold(_lastLook);
         }
         else
+        {
+            _chargeEnergy = _chargeRelease = 0;
             WarpBubble.Release();
+        }
         return WarpBubble.Active;
     }
 
@@ -304,6 +332,13 @@ internal static class WarpEffects
         return audio >= _exitStamp && audio - _exitStamp < Stopwatch.Frequency * 6 / 10 ? audio : _exitStamp;
     }
 
+    private static WarpBubble.Look? _lastLook;    // this frame's field look (client thread): the camera effects follow it
+    // Client thread: the charge energy (and dissipation) last shown, so a cancel starts from it and a restart carries it on.
+    private static float _chargeEnergy, _chargeRelease, _carry, _carryRelease, _cancelFrom;
+    private static float _chargePulse, _chargePalette, _cancelPulse, _cancelPalette;    // the swell and colour a cancel eases out from
+    private static long _chargeStart;
+    private static Ending? _cancelOf;
+
     private static WarpBubble.Look Scaled(WarpBubble.Look look, float intensity) =>
         look with { Glow = look.Glow * Math.Min(1, intensity), Light = look.Light * intensity, Lens = look.Lens * Math.Min(1, intensity) };
 
@@ -312,6 +347,7 @@ internal static class WarpEffects
     {
         if (client == null || client.IsUnloading)
         {
+            WarpCamera.Forget();
             WarpBubble.Release();
             WarpBubble.ReleaseThreat();
         }

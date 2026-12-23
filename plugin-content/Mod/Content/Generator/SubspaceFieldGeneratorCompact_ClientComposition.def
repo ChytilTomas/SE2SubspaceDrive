@@ -1,0 +1,91 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "b0426153-8ece-5298-99d4-6ad42854fd24",
+    "TagSlots": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "BlockExplosionEffectComponent",
+          "$Value": "b8d72b8c-a76a-4beb-8208-0ace5192750f"
+        }
+      ]
+    },
+    "Components": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+        "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+        "a1687822-b4c2-4bcb-961e-3e44fae3221d",
+        "d358358e-30b3-484a-b8b8-2e5568c7298b",
+        "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
+        "72e2ef60-d699-48a2-9959-4e246eecdacc",
+        "24f8dfe2-6b3f-4764-a9db-6e4383dcae5d",
+        "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+        "15b03c91-198a-459a-9713-a04182db2663",
+        "d2d6eded-8753-4fdb-809f-6daeefaa4dbf",
+        "53b4b38e-fc40-4e82-930e-f0b5b1319812",
+        "b8d72b8c-a76a-4beb-8208-0ace5192750f"
+      ],
+      "Changed": [
+        {
+          "Kind": "Update",
+          "Index": 3,
+          "Value": {
+            "Definition": "b4382873-d76d-5684-b62f-26f7da0371a8"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 4,
+          "Value": {
+            "Definition": "2d04118e-ea8e-5df6-ac28-16d895a77480"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 5,
+          "Value": {
+            "Definition": "dc5d822e-344a-526e-8152-4a9f917792fd"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 7,
+          "Value": {
+            "Definition": "e0c2ea5c-c4b2-577b-8292-b9385b2e5208"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 8,
+          "Value": {
+            "Definition": "814854e7-2733-55ef-a63b-728f6b4024b6"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 9,
+          "Value": {
+            "Definition": "cc239034-2839-5fd9-9800-19f93ff53a92"
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 11,
+          "Value": {
+            "Definition": "2adb236d-5217-5386-be1d-beb4dfb7c4cc",
+            "Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.BlockExplosionEffectComponent"
+          }
+        }
+      ],
+      "Removed": []
+    }
+  }
+}

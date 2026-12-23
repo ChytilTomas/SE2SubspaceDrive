@@ -21,7 +21,7 @@ vanilla materials, items and definition sets by id.
   material shader template. They include the game's own shader headers (not copied), and the two vertex shaders follow the
   game's `SafeZoneVertex.hlsl` almost line for line. Those template parts belong to Keen Software House and are not
   covered by this project's MIT licence; they are distributed only as part of this free mod content.
-- Sound effects (`audio/`): original synthesis by `tools/make-audio.py` and `tools/make-generator-audio.py`; no samples.
+- Sound effects (`audio/`): original synthesis by `tools/make-audio.py` and `tools/make-generator-audio-concepts.py`; no samples.
 - Voice warnings (`voice/`): generated locally by `tools/make-voice.py` with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)
   (model weights under the Apache License 2.0) using its stock voice `bf_emma`, then processed into a robotic
   onboard-computer voice. The model is not distributed with this project. The voice is synthetic and does not

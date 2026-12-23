@@ -18,7 +18,8 @@
           "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
           "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
           "53b4b38e-fc40-4e82-930e-f0b5b1319812",
-          "591d2c4e-9c3e-4a46-8a6a-da2ab112e9df"
+          "591d2c4e-9c3e-4a46-8a6a-da2ab112e9df",
+          "0c3f0524-f8c4-42ee-b468-e721f179d7ab"
         ],
         "Changed": [
           {
@@ -28,6 +29,14 @@
               "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.ResourceDistribution.Resources.ResourceContainerObjectBuilder",
               "CurrentChargeLevel": 0,
               "Mode": "Charge"
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 7,
+            "Value": {
+              "$Type": "Game2:Keen.Game2.Simulation.GameSystems.Explosions.BlockDestructionExplosionComponentObjectBuilder",
+              "ConditionFlags": "ExplodeOnDestruction"
             }
           }
         ],

@@ -7,34 +7,7 @@
   "$Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Render.BlockMaterialSwapperDefinitionObjectBuilder",
   "$Value": {
     "Guid": "86a545c1-7059-54fc-8dbe-5bcbfed6122c",
-    "WorkingReplacementModels": [
-      "{G}277b776b-408f-5c4c-9b67-6f877615a60c",
-      "{G}ec4353ac-aeb7-556e-8fb5-dd61875e9645",
-      "{G}eff9373a-4f7e-507d-bab5-967940819221",
-      "{G}d48554cf-605d-50ba-9009-520476ead75a",
-      "{G}01118b96-78db-50b6-9812-65b8e0afc511"
-    ],
-    "WorkingReplacementsMeshParts": [
-      {
-        "$Key": "SubspaceStatus",
-        "$Value": "ad4930fd-0ca5-5e5d-b1db-b8d1b73d3b01"
-      },
-      {
-        "$Key": "SubspaceRing1",
-        "$Value": "ad4930fd-0ca5-5e5d-b1db-b8d1b73d3b01"
-      },
-      {
-        "$Key": "SubspaceRing2",
-        "$Value": "ad4930fd-0ca5-5e5d-b1db-b8d1b73d3b01"
-      },
-      {
-        "$Key": "Fracture_01-SubspaceStatus",
-        "$Value": "ad4930fd-0ca5-5e5d-b1db-b8d1b73d3b01"
-      },
-      {
-        "$Key": "Fracture_02-SubspaceStatus",
-        "$Value": "ad4930fd-0ca5-5e5d-b1db-b8d1b73d3b01"
-      }
-    ]
+    "WorkingReplacementModels": [],
+    "WorkingReplacementsMeshParts": []
   }
 }

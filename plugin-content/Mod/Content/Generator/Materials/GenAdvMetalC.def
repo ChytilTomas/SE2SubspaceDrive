@@ -1,0 +1,18 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Render.Materials.Templates.PBRMaterialDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "29b4a706-bd4d-5c31-b8bb-2c73a3e7d7b8",
+    "DefaultState": "28b46a4e-18ee-459f-a3b1-f268e7a20801",
+    "PinTextures": false,
+    "CustomTexelDensity": 523,
+    "ColorMetalTexture": "{G}a509ddaa-cc3b-5f4d-8d9b-63e996d86218",
+    "NormalRoughnessTexture": "{G}62e53bea-44e7-5e01-8587-a60d5fffc4e1",
+    "ExtensionsTexture": "{G}92a5efbd-07eb-595e-af47-8a91aba49270",
+    "EmissivityMultiplier": 0
+  }
+}

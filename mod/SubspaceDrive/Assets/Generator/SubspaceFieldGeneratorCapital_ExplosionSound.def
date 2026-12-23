@@ -1,0 +1,12 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.0.0.943"
+  },
+  "$Type": "VRage:Keen.VRage.Game.Client.Effects.Definitions.AudioVisualEffectDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "1101384d-0b7a-579b-b97e-a53e1bfc1092",
+    "AudioEffect": "event:/SFX/Explosions/ExplosionReactor750",
+    "ParticleEffectDefinition": "b41e3b65-0919-4ff9-95b0-72c0ddad7409"
+  }
+}

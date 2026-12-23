@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Subspace Drive - warp VFX lab</title>
+<style>
+  body { margin: 0; background: #0b0d10; color: #cfd6de; font: 13px system-ui, sans-serif; }
+  #bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 10px; }
+  #bar label { display: flex; gap: 4px; align-items: center; }
+  select, button, input { background: #1a1f26; color: #cfd6de; border: 1px solid #2c343e; border-radius: 4px; padding: 3px 6px; }
+  canvas { display: block; width: 960px; height: 600px; }
+  #info { padding: 4px 10px; color: #8a96a3; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <label>View <select id="view"><option>rear</option><option>chase</option><option>side</option><option>cockpit</option><option>cockpit2</option><option>front</option><option>close</option><option>behind</option><option>fly</option><option>sideclose</option></select></label>
+  <label>Concept <select id="concept">
+    <option value="7">B+C+A (proposed)</option><option value="1">A gravitational lensing</option>
+    <option value="2">B volumetric currents</option><option value="4">C spacetime compression</option><option value="0">none (plate)</option></select></label>
+  <label>Scenario <select id="scenario">
+    <option value="sequence">full: charge, launch, I, II, III, exit</option><option value="charge">charge + launch</option>
+    <option value="cruise">cruise</option><option value="exit">exit</option><option value="cancel">cancel (window.cancelAt)</option><option value="recharge">cancel + reactivate</option>
+    <option value="emergency">emergency stop</option></select></label>
+  <label>Level <select id="level"><option>1</option><option>2</option><option>3</option></select></label>
+  <label>t <input id="t" type="range" min="0" max="20" step="0.01" value="0" style="width:260px"><span id="tv">0.00</span></label>
+  <button id="play">pause</button>
+</div>
+<canvas id="c" width="960" height="600"></canvas>
+<div id="info"></div>
+<script id="vs" type="x-shader">#version 300 es
+in vec2 p; out vec2 vUv;
+void main() { vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }
+</script>
+<script id="fs" type="x-shader">#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 fragColor;
+uniform sampler2D uPlate, uSky, uMask;
+uniform float uPlateZoom;   // chase view: the rear plate enlarged about the ship (camera closer, inside the field)
+uniform vec2 uRes;
+uniform float uTime;
+// view: field centre (view space, metres, +z forward, +y up), travel axis, field major semi-axis, aspect, tan(fov/2)
+uniform vec3 uShipC, uAxis; uniform float uMajor, uAspect, uTanHalf, uCockpit, uHull;
+// concept weights
+uniform float uA, uB, uC;
+// state, set per frame by the look (see look() in the script)
+uniform float uLevel, uCruise, uEnergy, uPulse, uHaze, uFront, uImpact, uDissolve, uDrift, uEmergency, uCollapse, uDesat;
+uniform float uHullI, uRelease, uImplode, uUnfold, uSize;
+uniform vec3 uHullCol, uHue;
+// Slipstream + bow wave launch concept (A+B): on/off, bow wave age (s) and strength, the sky's share of the warp (actual speed)
+uniform float uAB, uBow, uBowAmp, uSkyK, uDbg;
+uniform float uAuroraExp, uAurShape;
+// Phase Cascade (D) + Gravitational Eclipse (C) launch concept (?launch=dc): mode, which parts, the phase front and the eclipse
+// (positions along the hull in hull half-lengths, +1 bow .. -1 stern), the charge (progress, energy, count pulse)
+uniform float uDC, uDOn, uCOn, uPhaseZ, uPhaseAmp, uEclZ, uEclAmp, uChargeP, uChargeE, uChargePulse;
+uniform vec3 uAccent, uHullFit;
+// Subspace Breach (?launch=br): on/off, the boundary's station (hull half lengths along the axis from the hull centre, +1 the bow),
+// its refraction and its luminous edges (0..1), the charge's first highlights (0..1)
+uniform float uBR, uBRz, uBRrefr, uBRglow, uBRcharge; uniform int uBRlayers;   // uHullFit: the hull fitted as a slim ellipsoid (centre along the axis, half length (m), length/width)
+   // uAurShape 0: the game's aurora as it is (Cinematic5 / LaunchAB); 1: the proposed fix   // display exposure of the game's linear aurora (the lab has no tonemapper)   // uDbg (window.bowDebug): the bow wave sheet in red, its push in green
+//@CORE
+
+const float TAU = 6.2831853;
+
+// ---------- noise (gradient noise: its zero sets are smooth sheets, crossings of two are lines) ----------
+vec3 hash3(vec3 p) {
+  p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
+  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+}
+float gnoise(vec3 x) {
+  vec3 i = floor(x), f = fract(x), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(dot(hash3(i), f), dot(hash3(i + vec3(1,0,0)), f - vec3(1,0,0)), u.x),
+                 mix(dot(hash3(i + vec3(0,1,0)), f - vec3(0,1,0)), dot(hash3(i + vec3(1,1,0)), f - vec3(1,1,0)), u.x), u.y),
+             mix(mix(dot(hash3(i + vec3(0,0,1)), f - vec3(0,0,1)), dot(hash3(i + vec3(1,0,1)), f - vec3(1,0,1)), u.x),
+                 mix(dot(hash3(i + vec3(0,1,1)), f - vec3(0,1,1)), dot(hash3(i + vec3(1,1,1)), f - vec3(1,1,1)), u.x), u.y), u.z);
+}
+// divergence-free 2D flow (curl of a noise potential): swirls without sources or sinks, so displaced texture never piles up
+vec2 curl2(vec2 p, float z) {
+  const float e = 0.15;
+  float a = gnoise(vec3(p + vec2(0, e), z)), b = gnoise(vec3(p - vec2(0, e), z));
+  float c = gnoise(vec3(p + vec2(e, 0), z)), d = gnoise(vec3(p - vec2(e, 0), z));
+  return vec2(a - b, d - c) / (2.0 * e);
+}
+// thin bright line at the zero set of n, antialiased by its footprint: wider than a pixel only by getting dimmer (energy kept)
+float ridge(float n, float w, float fw) { float wid = max(w, fw); return (w / wid) * exp(-n * n / (wid * wid)); }
+float lv(float a, float b, float c) { float l = clamp(uLevel - 1.0, 0.0, 2.0); return l < 1.0 ? mix(a, b, l) : mix(b, c, l - 1.0); }
+vec3 lv3(vec3 a, vec3 b, vec3 c) { float l = clamp(uLevel - 1.0, 0.0, 2.0); return l < 1.0 ? mix(a, b, l) : mix(b, c, l - 1.0); }
+
+// ---------- the game's subspace aurora (warplenspixel.hlsl Aurora(), ported 1:1; the lens sphere's u/v from the view ray) ----------
+float L4(vec4 t) { float d = clamp(uLevel, 0.0, 2.9999); return d < 1.0 ? mix(t.x, t.y, d) : d < 2.0 ? mix(t.y, t.z, d - 1.0) : mix(t.z, t.w, d - 2.0); }
+float LatticeHash(float x, float y, float seed) {
+  uint h = uint(x) * 374761393u + uint(y) * 668265263u + uint(round(seed * 100.0)) * 2246822519u;
+  h = (h ^ (h >> 15)) * 2246822519u; h = (h ^ (h >> 13)) * 3266489917u; h ^= h >> 16;
+  return float(h & 0xFFFFFFu) * (1.0 / 16777216.0);
+}
+float VNoise(vec2 p, float period, float seed) {
+  float yp = p.y - 1024.0 * floor(p.y / 1024.0);
+  vec2 i = vec2(floor(p.x), floor(yp)); vec2 f = vec2(fract(p.x), yp - i.y); f = f * f * (3.0 - 2.0 * f);
+  float x0 = i.x - period * floor(i.x / period), x1 = x0 + 1.0 >= period ? 0.0 : x0 + 1.0;
+  float y0 = i.y, y1 = i.y + 1.0 >= 1024.0 ? 0.0 : i.y + 1.0;
+  return mix(mix(LatticeHash(x0, y0, seed), LatticeHash(x1, y0, seed), f.x), mix(LatticeHash(x0, y1, seed), LatticeHash(x1, y1, seed), f.x), f.y);
+}
+const vec4 AURORA_INTENSITY = vec4(0, 1.2, 1.3, 1.65), AURORA_COVERAGE = vec4(0, 0.4, 0.45, 0.42), AURORA_TURBULENCE = vec4(0, 0.35, 0.65, 1.0);
+uniform vec4 uAurW0, uAuroraKeep;      // the tunables under test (game: AURORA_W0, AURORA_KEEP)
+const vec4 AURORA_W1 = vec4(0, 0.65, 1.0, 1.0), AURORA_W2 = vec4(0, 0.2, 0.6, 1.0), AURORA_W3 = vec4(0, 0.0, 0.35, 0.85);
+const float AURORA_FU[4] = float[4](4.0, 6.0, 9.0, 14.0), AURORA_FV[4] = float[4](1.2, 1.8, 2.6, 3.6);
+const float AURORA_SPEED[4] = float[4](0.03, 0.07, 0.15, 0.28), AURORA_AMP[4] = float[4](0.55, 0.85, 0.7, 0.5);
+const vec3 AP[12] = vec3[12](vec3(0.00243, 0.20864, 0.28315), vec3(0.00802, 0.47932, 0.50888), vec3(0.17789, 0.78354, 0.80695), vec3(0.17789, 0.78354, 0.80695), vec3(0.00518, 0.02624, 0.24228), vec3(0.01764, 0.10946, 0.74540), vec3(0.01521, 0.50289, 0.80695), vec3(0.01521, 0.50289, 0.80695), vec3(0.01600, 0.00802, 0.04667), vec3(0.10946, 0.03955, 0.26225), vec3(0.31855, 0.15896, 0.70838), vec3(0.59062, 0.33245, 0.91310));
+const vec3 AACC[4] = vec3[4](vec3(0.39157, 0.90466, 0.87137), vec3(0.39157, 0.90466, 0.87137), vec3(0.10702, 0.74540, 0.80695), vec3(0.52712, 0.19120, 0.63076));
+vec3 Aurora(float u, float along, float time) {
+  float intensity = L4(AURORA_INTENSITY);
+  float coverage = L4(AURORA_COVERAGE), turbulence = L4(AURORA_TURBULENCE);
+  vec4 weight = vec4(L4(uAurW0), L4(AURORA_W1), L4(AURORA_W2), L4(AURORA_W3));
+  vec3 pal0 = lv3(AP[0], AP[4], AP[8]), pal1 = lv3(AP[1], AP[5], AP[9]), pal2 = lv3(AP[2], AP[6], AP[10]), pal3 = lv3(AP[3], AP[7], AP[11]);
+  vec3 accent = lv3(AACC[1], AACC[2], AACC[3]);
+  float threshold = mix(0.74, 0.40, clamp(coverage, 0.0, 1.0));
+  float undulate = VNoise(vec2(u * 3.0, along * 1.6 + time * 0.021), 3.0, 3.1) - 0.5;
+  float swirl = VNoise(vec2(u * 5.0, along * 2.9 - time * 0.043), 5.0, 9.7) - 0.5;
+  vec3 sum = vec3(0);
+  for (int l = 0; l < 4; l++) {
+    float w = weight[l]; if (w < 1e-3) continue;
+    float fl = float(l), fu = AURORA_FU[l], fv = AURORA_FV[l];
+    float uu = u + undulate * (0.10 + 0.05 * fl) + swirl * turbulence * 0.09;
+    float fold = VNoise(vec2(uu * fu, along * 1.1 + fl * 3.1 - time * 0.017), fu, 6.1 + fl) - 0.5;
+    float y = (along + fold * 1.1 * (0.6 + 0.7 * turbulence)) * fv - time * AURORA_SPEED[l] * fv + fl * 7.3;
+    float field = 0.65 * VNoise(vec2(uu * fu, y), fu, 1.7 + fl) + 0.35 * VNoise(vec2(uu * fu * 2.0, y * 1.7 + 3.0), fu * 2.0, 4.3 + fl);
+    float sheet = smoothstep(threshold, threshold + 0.34, field); sheet *= sheet;
+    float filament = VNoise(vec2(uu * fu * 6.0, y * 0.7 + 11.0), fu * 6.0, 5.3 + fl);
+    filament = pow(clamp(1.0 - abs(2.0 * filament - 1.0), 0.0, 1.0), 6.0);
+    float rays = VNoise(vec2(uu * fu * 5.0, y * 0.35 + 2.0), fu * 5.0, 12.0 + fl);
+    float lightness = sheet * (0.3 + 0.6 * sheet + filament) * mix(0.35, 1.25, rays);
+    float cp = clamp(field * 1.5 - 0.25 + 0.25 * filament, 0.0, 1.0) * 3.0;
+    vec3 colour = cp < 1.0 ? mix(pal0, pal1, cp) : cp < 2.0 ? mix(pal1, pal2, cp - 1.0) : mix(pal2, pal3, cp - 2.0);
+    colour = mix(colour, accent, clamp(filament * sheet * 0.5, 0.0, 1.0));
+    sum += colour * (lightness * w * AURORA_AMP[l]);
+  }
+  sum *= intensity;
+  return sum / (1.0 + 0.45 * dot(sum, vec3(0.3, 0.5, 0.2)));
+}
+
+// ---------- camera ----------
+float ar() { return uRes.x / uRes.y; }
+vec3 viewDir(vec2 uv) { vec2 n = uv * 2.0 - 1.0; return normalize(vec3(n.x * uTanHalf * ar(), n.y * uTanHalf, 1.0)); }
+vec2 project(vec3 d) { vec2 n = d.xy / max(d.z, 1e-3) / uTanHalf; n.x /= ar(); return n * 0.5 + 0.5; }
+vec2 toS(vec2 uv) { return vec2(uv.x * ar(), uv.y); }          // screen-height units
+vec2 toUv(vec2 s) { return vec2(s.x / ar(), s.y); }
+vec3 sky(vec2 uv) { uv = 1.0 - abs(1.0 - mod(uv, 2.0)); return texture(uSky, uv).rgb; }   // mirrored: no clamp streaks
+
+float auroraShape(float rShipN) { return uAurShape > 0.5 ? smoothstep(1.4, 4.0, rShipN) : 1.0; }   // LaunchAB2: AURORA_CLEAR
+
+// ---------- the field: the game's own core (mod/SubspaceDrive/Shaders/subspace/warpfieldcore.hlsli), set up as in warpfieldpixel.hlsl
+vec4 fieldLab(vec3 rd, float tHull, float pixAngle) {
+  vec3 w = uAxis;
+  vec3 u = normalize(cross(abs(w.y) < 0.99 ? vec3(0, 1, 0) : vec3(1, 0, 0), w)), v = cross(w, u);
+  float a = uMajor * uSize, b = a / uAspect;
+  vec3 oc = -uShipC;
+  vec3 o = vec3(dot(oc, u) / b, dot(oc, v) / b, dot(oc, w) / a), d = vec3(dot(rd, u) / b, dot(rd, v) / b, dot(rd, w) / a);
+  float A = dot(d, d), B = dot(o, d), disc = B * B - A * (dot(o, o) - 1.0);
+  if (disc <= 0.0) return vec4(0, 0, 0, 1);
+  float sq = sqrt(disc), t0 = max((-B - sq) / A, 0.3), t1 = min((-B + sq) / A, tHull);
+  if (t1 <= t0) return vec4(0, 0, 0, 1);
+  FieldInput F;
+  F.time = uTime; F.near = smoothstep(FIELD_HULL * 1.3, FIELD_HULL * 0.9, length(o)); F.intensity = uCruise;
+  F.unfold = uUnfold; F.dissolve = uDissolve; F.energy = uEnergy; F.pulse = uPulse; F.stretch = 0.0;
+  F.hue = uHue; F.viewCos = dot(rd, normalize(uShipC)); F.camDist = length(uShipC); F.camInside = smoothstep(1.6, 0.85, length(o));
+  F.slip = uAB;
+  vec3 col = vec3(0); float T = 1.0;
+  if (uB > 0.0 && uCruise > 0.0) {
+    int steps = F.near > 0.5 ? 18 : 24;
+    float l = clamp(uLevel - 1.0, 0.0, 2.0);
+    int la = int(min(floor(l), 1.0));
+    float m = smoothstep(0.0, 1.0, l - float(la));
+    vec4 r = MarchCurrents(F, FieldLevel(la), o, d, t0, t1, pixAngle, b, steps);
+    if (m > 0.001) r = mix(r, MarchCurrents(F, FieldLevel(la + 1), o, d, t0, t1, pixAngle, b, steps), m);
+    if (uEmergency > 0.001) r = mix(r, MarchCurrents(F, FieldLevel(3), o, d, t0, t1, pixAngle, b, steps), uEmergency);
+    col = r.rgb; T = r.a;
+    if (uUnfold < 1.0 && uDC < 0.5) { F.energy = 1.0 - uUnfold; F.stretch = uUnfold; F.pulse = 0.3 + 0.7 * sin(3.14159265 * uUnfold); }
+  }
+  if (F.energy > 0.003) col += ChargeShells(F, o, d, tHull, pixAngle, b) * 1.3;
+  return vec4(col, T);
+}
+
+// ---------- Phase Cascade + Gravitational Eclipse ----------
+// The hull stand-in: an ellipsoid (half length hA, half width hB) in the ship's frame. In game the field shader rebuilds the real
+// visible surface from the depth buffer instead (warpfieldpixel.hlsl tScene), so the front follows the actual geometry there.
+struct HullRay { vec3 o, d; bool inside, hit, boxHit; float zHit, facing, zBox, boxFacing, rq, zc, around; };
+// The hull stand-in: a slim ellipsoid fitted to the ship (uHullFit), in hull units (half length 1 along the axis, +1 bow, -1 stern).
+// In game the field shader rebuilds the real visible surface from the depth buffer instead (warpfieldpixel.hlsl tScene), so the
+// front there follows the actual geometry; the lab's plates have no depth.
+HullRay hullRay(vec3 rd) {
+  vec3 w = uAxis; vec3 ua = normalize(cross(abs(w.y) < 0.99 ? vec3(0, 1, 0) : vec3(1, 0, 0), w)), va = cross(w, ua);
+  float half_ = uHullFit.y, hw = half_ / uHullFit.z;
+  vec3 oc = -uShipC;
+  HullRay h;
+  h.o = vec3(dot(oc, ua) / hw, dot(oc, va) / hw, (dot(oc, w) - uHullFit.x) / half_);
+  h.d = vec3(dot(rd, ua) / hw, dot(rd, va) / hw, dot(rd, w) / half_);
+  float A = dot(h.d, h.d), B = dot(h.o, h.d), C = dot(h.o, h.o) - 1.0, disc = B * B - A * C;
+  h.inside = C < 0.0;
+  float te = (-B - sqrt(max(disc, 0.0))) / A;
+  h.hit = disc > 0.0 && te > 0.0 && !h.inside;
+  vec3 pe = h.o + h.d * te;
+  h.zHit = pe.z;
+  vec3 nm = normalize(vec3(pe.xy / hw, pe.z / half_) + 1e-6);              // the surface normal in metres
+  h.facing = abs(nm.z);                                                    // 1 on the bow / stern caps
+  float tc = max(-B / A, 0.0); vec3 pc = h.o + h.d * tc;
+  h.rq = length(pc); h.zc = pc.z; h.around = atan(pc.y, pc.x + 1e-6);
+  // the phase front's surface: a box (ships are blocky; an ellipsoid makes the front a ring), 0.8 of the fit's width
+  vec3 bs = vec3(1.0 / 0.8, 1.0 / 0.8, 1.0);
+  vec3 bo = h.o * bs, bd = h.d * bs;
+  vec3 inv = 1.0 / (abs(bd) + 1e-6) * sign(bd + 1e-9);
+  vec3 t1 = (-1.0 - bo) * inv, t2 = (1.0 - bo) * inv, tn = min(t1, t2), tf = max(t1, t2);
+  float tN = max(max(tn.x, tn.y), tn.z), tF = min(min(tf.x, tf.y), tf.z);
+  h.boxHit = tN < tF && tN > 0.0;
+  h.zBox = (bo + bd * tN).z;
+  h.boxFacing = tn.z >= max(tn.x, tn.y) ? 1.0 : 0.0;
+  return h;
+}
+
+// ---------- Subspace Breach: the boundary between normal space and subspace, standing across the travel axis ----------
+// An irregular, translucent sheet in the ship's frame: z = station + h(x, y), h a slow two-octave noise relief (more octaves at
+// higher levels). Charge: it stands ahead of the bow, only its first silver-blue highlights (no refraction). Launch: it sweeps
+// bow -> stern through and past the ship (the hull Phase Cascade is its crossing of the hull), bending the sky seen through it,
+// with delicate luminous edges where its relief folds (domain walls) and where it is seen edge on; it dissolves past the stern.
+// Sky only (the ship mask / in game the lens's depth test). Seen from inside the ship it fades within a few metres of the eye,
+// so as it nears the cockpit it slides out of the forward view into the side windows, then behind (no full-screen pass).
+struct Breach { vec2 disp; vec3 light; };
+float brRelief(vec2 q, float tm, float seed) {
+  return 0.55 * gnoise(vec3(q * 0.45, seed + tm * 0.15)) + 0.22 * gnoise(vec3(q * 1.1, seed + 4.6 - tm * 0.2))
+       + lv(0.0, 0.07, 0.13) * gnoise(vec3(q * 2.6, seed + 8.2 + tm * 0.35));
+}
+// One layer of the boundary at station z0 (m). w: its weight (the front 1, the trailing layers less).
+void brLayer(inout Breach b, vec3 o, vec3 d, vec3 rd, vec3 ua, vec3 va, float hw, float half_, float z0, float seed, float w) {
+  float dz = abs(d.z) > 1e-3 ? d.z : (d.z < 0.0 ? -1e-3 : 1e-3), tm = uTime;
+  float t = (z0 - o.z) / dz;
+  for (int i = 0; i < 2; i++) { vec3 p = o + d * t; t = (z0 + hw * brRelief(p.xy / hw, tm, seed) - o.z) / dz; }
+  if (t <= 0.0) return;
+  vec2 q = (o + d * t).xy / hw;
+  // slope of the relief (finite differences): the sheet's tilt bends the rays through it; its curvature focuses light
+  const float e = 0.12;
+  float hc = brRelief(q, tm, seed), hx1 = brRelief(q + vec2(e, 0), tm, seed), hy1 = brRelief(q + vec2(0, e), tm, seed);
+  float hd = brRelief(q - vec2(e, e) * 0.7071, tm, seed);
+  vec2 g = vec2(hx1 - hc, hy1 - hc) / e;
+  float lap = (hx1 + hy1 + hd * 1.4142 - (2.0 + 1.4142) * hc) / (e * e);    // curvature, roughly
+  vec3 nrm = normalize(vec3(-g, 1.0));
+  float graze = 1.0 - abs(dot(d, nrm));                                     // 1 edge on
+  // extent: a soft, irregular reach round the axis (never a circle), fading near the eye and far away
+  float r = length(q);
+  float rn = r * (1.0 + 0.35 * gnoise(vec3(q / max(r, 1e-3) * 1.4, seed + 2.3 + 0.05 * tm)) + 0.15 * gnoise(vec3(q * 0.5, seed + 9.1)));
+  // near the eye: inside the hull (cockpit) within a few metres, so it slides out past the windows; outside, within about a hull
+  // half length (a boundary passing an outside camera would fill the screen)
+  bool eyeInHull = abs(o.z) < half_ && length(o.xy) < hw;
+  float nearFade = eyeInHull ? smoothstep(0.6, 3.0, t) : smoothstep(0.6 * half_, 2.0 * half_, t);
+  float env = (1.0 - smoothstep(1.4, 4.2, rn)) * nearFade * (1.0 - smoothstep(9.0 * half_, 16.0 * half_, t)) * w;
+  if (env < 1e-3) return;
+  float k = uBRrefr * env * lv(0.09, 0.12, 0.15);
+  vec3 off = (g.x * ua + g.y * va) * k;
+  vec2 p0 = toS(project(rd)), p1 = toS(project(normalize(rd + off)));
+  b.disp += rd.z > 0.05 ? p1 - p0 : vec2(0);
+  // light: delicate edges (domain walls: zero sets of a second relief, broken into strands, brighter edge on), a faint sheen
+  // where the sheet is seen edge on or focuses light (its curvature), accents round the silver
+  float n2 = gnoise(vec3(q * 0.9, seed + 11.0 + tm * 0.22)) + lv(0.0, 0.15, 0.3) * gnoise(vec3(q * 2.3, seed + 4.0 - tm * 0.3));
+  float fw = 1.4 * (2.0 * uTanHalf / uRes.y) * t / hw / max(1.0 - graze, 0.15);   // footprint (no derivatives in a loop: D3D unrolls)
+  float strand = smoothstep(-0.25, 0.25, gnoise(vec3(q * 0.6, seed + 5.0 + tm * 0.1)));
+  float core = ridge(n2, min(0.025, 2.5 * fw), fw) * strand, halo = ridge(n2, min(0.1, 7.0 * fw), fw) * strand;   // ~2-3 px lines at any range
+  float edgeOn = 0.4 + 1.6 * graze * graze;
+  vec3 silver = vec3(0.9, 0.95, 1.0);
+  float sheen = 0.02 + 0.1 * pow(graze, 3.0) + 0.035 * max(-lap, 0.0);
+  vec3 lit = (silver * core * 0.9 + uAccent * halo * 0.3) * edgeOn + mix(silver, uAccent, 0.4) * sheen;
+  float sparse = smoothstep(0.62 - 0.4 * uBRcharge, 0.82 - 0.35 * uBRcharge, gnoise(vec3(q * 0.5, seed + 2.0 + tm * 0.12)) * 0.5 + 0.5);
+  vec3 chargeLit = (silver * core * 1.1 + uAccent * halo * 0.3) * (0.5 + graze) * sparse;     // the charge: highlights only
+  b.light += (lit * uBRglow + chargeLit * uBRcharge * 0.9) * env * lv(0.85, 1.0, 1.15);
+}
+// The boundary and two fainter trailing layers (bow side of the front), so it takes a moment to flow past.
+Breach breach(vec3 rd, vec2 s) {
+  Breach b; b.disp = vec2(0); b.light = vec3(0);
+  vec3 w = uAxis; vec3 ua = normalize(cross(abs(w.y) < 0.99 ? vec3(0, 1, 0) : vec3(1, 0, 0), w)), va = cross(w, ua);
+  float half_ = uHullFit.y, hw = half_ / uHullFit.z;
+  vec3 oc = -uShipC;
+  vec3 o = vec3(dot(oc, ua), dot(oc, va), dot(oc, w) - uHullFit.x);
+  vec3 d = vec3(dot(rd, ua), dot(rd, va), dot(rd, w));
+  float z0 = uBRz * half_;
+  for (int l = 0; l < uBRlayers; l++) {          // a uniform bound: not unrolled (shader size)
+    float fl = float(l);
+    brLayer(b, o, d, rd, ua, va, hw, half_, z0 + 0.42 * fl * half_, 3.1 + 14.2 * fl, l == 0 ? 1.0 : (l == 1 ? 0.55 : 0.3) * uBRrefr);
+  }
+  return b;
+}
+vec2 hullAxisS(float z) { return toS(project(uShipC + uAxis * (uHullFit.x + z * uHullFit.y))); }
+// the phase front's profile at z (hull half-lengths): a thin silver core, a wider coloured glow, feathered both sides, a short
+// afterglow behind it (towards the bow it has come from)
+vec2 phaseProfile(float z, float zf) {
+  float x = z - zf;
+  float core = exp(-pow(x / 0.035, 2.0));
+  float glow = exp(-pow(x / (x > 0.0 ? 0.16 : 0.09), 2.0)) + 0.25 * exp(-max(x, 0.0) / 0.35) * step(0.0, x);
+  return vec2(core, glow);
+}
+
+// ---------- main ----------
+void main() {
+  vec2 uv = vUv;
+  vec2 s = toS(uv);
+  vec2 pc = project(uShipC);
+  vec2 puv = pc + (uv - pc) / uPlateZoom;
+  float mask = texture(uMask, puv).r;
+  vec3 rd = viewDir(uv);
+  float dist = length(uShipC);
+  vec2 shipUv = project(uShipC), shipS = toS(shipUv);
+  vec2 foeUv = project(uAxis), foeS = toS(foeUv);
+  vec2 dirS = normalize(toS(project(uShipC + uAxis * uMajor)) - shipS + 1e-5);
+  vec2 perpS = vec2(-dirS.y, dirS.x);
+  float rs = uMajor / uAspect * uHull / (dist * 2.0 * uTanHalf);  // hull radius on screen
+  float pixAngle = 2.0 * uTanHalf / uRes.y;
+
+  // launch front: from the ship (from straight ahead in the cockpit), reaching further ahead than aside, wobbling, wide and soft
+  vec2 origin = mix(shipS, foeS, uCockpit);
+  vec2 rel = s - origin;
+  float along = dot(rel, dirS), across = dot(rel, perpS);
+  float ahead = mix(along > 0.0 ? 0.55 : 1.0, 1.0, uCockpit);
+  float fd = length(vec2(along * ahead, across));
+  float angle = atan(rel.y, rel.x + 1e-6);
+  float wob = 0.6 * gnoise(vec3(cos(angle) * 2.0, sin(angle) * 2.0, uTime * 0.6)) + 0.3 * gnoise(vec3(cos(angle) * 5.0, sin(angle) * 5.0, uTime * 1.1 + 4.0));
+  fd *= 1.0 + 0.35 * wob;
+  float frontW = 0.08 + 0.25 * uFront;
+  float reveal = 1.0 - smoothstep(uFront - frontW, uFront + 0.4 * frontW, fd);
+
+  float cruise = (uAB > 0.5 ? uSkyK : uCruise) * reveal;     // A+B: the sky follows the actual speed
+  vec2 dispS = vec2(0);           // background displacement, screen-height units (sample = s - disp)
+  vec3 chroma = vec3(0);          // per-channel extra scale of the displacement (dispersion)
+
+  // ---- C: Gravitational Eclipse. Optical, not emissive: space just round the hull darkens slightly, bends towards it, with thin
+  // broken silver caustics; it follows the phase front a little late and settles after it. The ray's closest approach to the
+  // hull (seen from outside), or where it crosses the front's plane (from inside, the cockpit), in hull radii.
+  float eclE = 0.0, eclCaustic = 0.0, eclVar = 0.0; vec2 eclDir = vec2(0);
+  HullRay hr = hullRay(rd);
+  if (uDC > 0.5 && uCOn > 0.5 && uEclAmp > 0.002) {
+    float r, zc, around; vec2 outward;
+    if (!hr.inside) { r = hr.rq; zc = hr.zc; around = hr.around; outward = normalize(s - hullAxisS(zc) + 1e-6); }
+    else {
+      // the camera in the hull (cockpit): where the ray crosses the eclipse's plane, seen past the bow
+      float tp = (uEclZ - hr.o.z) / (abs(hr.d.z) > 1e-4 ? hr.d.z : 1e-4);
+      vec3 pp = hr.o + hr.d * max(tp, 0.0);
+      r = tp > 0.0 ? length(pp.xy) : 0.0; zc = uEclZ; around = atan(pp.y, pp.x + 1e-6);
+      outward = normalize(s - toS(project(uShipC + uAxis * (uHullFit.x + uEclZ * uHullFit.y))) + 1e-6);
+    }
+    float hullW = uHullFit.y / uHullFit.z / (max(length(uShipC), uHullFit.y) * 2.0 * uTanHalf);   // hull half width, screen heights
+    float along = exp(-pow((zc - uEclZ) / 0.45, 2.0)) + 0.4 * exp(-max(zc - uEclZ, 0.0) / 0.6) * step(uEclZ, zc);
+    float strength = uEclAmp * along * lv(0.55, 0.8, 1.1);
+    float near_;
+    if (!hr.inside) {
+      // nearness to the ship's real outline: the mask blurred in a ring round the pixel (game: the lens shader's depth taps)
+      float R = 0.45 * hullW, L = log2(max(R / uPlateZoom * float(textureSize(uMask, 0).y), 1.0)) - 0.3;
+      float m = 0.0;
+      for (int k = 0; k < 8; k++) {
+        float an = float(k) * 0.7854 + 0.4;
+        m += textureLod(uMask, puv + toUv(vec2(cos(an), sin(an)) * R) / uPlateZoom, L).r;
+      }
+      near_ = m / 8.0;
+    } else {
+      // cockpit: the disturbance passes the windows with the front: strongest where the sky is seen just past the hull's side at
+      // the front's station (ahead, then abeam, then behind); broad and patchy, not a ring
+      float dz = (uEclZ - hr.o.z) * uHullFit.y, side = 1.3 * uHullFit.y / uHullFit.z;
+      float phi0 = atan(side, dz), phi = acos(clamp(dot(rd, uAxis), -1.0, 1.0));
+      near_ = 0.42 * exp(-pow((phi - phi0) / 0.45, 2.0)) * (0.6 + 0.8 * gnoise(vec3(s * 2.5, uTime * 0.2)));
+      outward = normalize(s - foeS + 1e-6);
+    }
+    float wob = gnoise(vec3(s * 3.2, zc * 1.4 + uTime * 0.12));
+    float nr = near_ * (0.75 + 0.5 * wob);                                      // irregular, soft boundary
+    eclE = strength * smoothstep(0.0, 0.4, nr);
+    // caustics: thin, broken silver lines along iso-levels of the nearness: they follow the hull's own contour
+    float cn = gnoise(vec3(s * 7.0, zc * 3.0 - uTime * 0.25));
+    float ring = exp(-pow((near_ - 0.3) / 0.03, 2.0)) + 0.55 * exp(-pow((near_ - 0.1) / 0.02, 2.0));
+    eclCaustic = strength * ring * smoothstep(0.05, 0.5, cn) * lv(0.7, 1.0, 1.3) * (hr.inside ? 0.35 : 1.0);
+    eclVar = gnoise(vec3(s * 9.0, uTime * 0.3));
+    // lensing: the sky near the hull is pushed outward (sampled from nearer the hull): magnified, bent round it
+    dispS += outward * min(eclE * hullW * 0.35, 0.022) * (1.0 - mask);
+    chroma += vec3(0.06, 0.0, -0.06) * min(eclCaustic, 1.0);                 // a whisper of spectral split on the bent edges
+  }
+
+  // C: compression ahead / expansion behind: monotone remap along rays from the focus of expansion, edges fixed (no folds, no duplicates)
+  vec2 srcS = s;
+  if (uC > 0.0) {
+    float kC = uC * cruise * uRelease * lv(0.16, 0.28, 0.42);
+    vec2 fr = s - foeS; float r = length(fr); vec2 dirF = fr / max(r, 1e-5);
+    // distance from the focus to the screen rectangle along dirF (exit) and, for a focus off screen, the entry
+    vec2 lo = vec2(0) - foeS, hiB = vec2(ar(), 1.0) - foeS;
+    vec2 safe = vec2(abs(dirF.x) > 1e-4 ? dirF.x : 1e-4, abs(dirF.y) > 1e-4 ? dirF.y : 1e-4);
+    vec2 ta = lo / safe, tb = hiB / safe;
+    vec2 tmin = min(ta, tb), tmax = max(ta, tb);
+    float rIn = max(max(tmin.x, tmin.y), 0.0), rOut = min(tmax.x, tmax.y);
+    float x = clamp((r - rIn) / max(rOut - rIn, 1e-4), 0.0, 1.0);
+    float F = x + kC * x * (1.0 - x);
+    srcS = foeS + dirF * (rIn + F * (rOut - rIn));
+    chroma += vec3(0.10, 0.0, -0.12) * kC;          // blue crowds ahead, red trails: a Doppler-like hint
+    // turbulent wake: depth dependent, closest approach of the view ray to the line trailing the field
+    vec3 wl = -uAxis; vec3 w0 = uShipC - uAxis * uMajor * 0.6;
+    float bb = dot(rd, wl), dd = dot(rd, w0), ee = dot(wl, w0);
+    float den = max(1.0 - bb * bb, 1e-4);
+    float tr = (dd - bb * ee) / den, tw = max((bb * dd - ee) / den, 0.0);
+    float wlen = max(min(uMajor * 3.0, dist - uMajor * 1.2), 0.0);   // the wake never reaches the camera
+    tw = min(tw, wlen);
+    vec3 pr = rd * tr, pw = w0 + wl * tw;
+    float sep = length(pr - pw);
+    float width = uMajor / uAspect * (0.6 + 0.5 * tw / uMajor);
+    float wake = exp(-pow(sep / width, 2.0)) * smoothstep(0.0, 0.3 * uMajor, tw) * (1.0 - smoothstep(0.5 * wlen, wlen, tw));
+    float spd = lv(1.0, 2.0, 3.6);
+    vec3 sideW = normalize(cross(wl, abs(wl.y) < 0.99 ? vec3(0, 1, 0) : vec3(1, 0, 0)));
+    vec3 offW = pr - pw;
+    float around = atan(dot(offW, cross(wl, sideW)), dot(offW, sideW));
+    vec2 cn = curl2(vec2(tw / uMajor * 2.0 - uTime * spd, around * 1.2), uTime * 0.3 * spd);
+    float amp = wake * cruise * uRelease * lv(0.25, 0.5, 0.9) * uMajor * 0.05 / max(tr, uMajor) / (2.0 * uTanHalf);
+    amp = min(amp, 0.012);
+    dispS += cn * amp * (1.0 + uEmergency);
+  }
+
+  // A: gravitational lensing about the field (elliptical when seen from the side), subtle dispersion, a faint photon ring
+  float ringLight = 0.0, lensDark = 0.0;
+  if (uA > 0.0) {
+    float elong = 1.0 + (uAspect - 1.0) * length(cross(normalize(uShipC), uAxis)) * 0.6;
+    vec2 rel2 = srcS - shipS;
+    vec2 m = vec2(dot(rel2, dirS) / elong, dot(rel2, perpS));
+    float r = length(m) + 1e-5;
+    float strength = uA * mix(0.35, 1.0, step(1.5, uA)) * (0.25 + 0.75 * max(cruise, uEnergy * 0.6)) * lv(0.8, 1.0, 1.25);
+    float thetaE = rs * 1.25 * strength;
+    // capped so a sample never reaches into the ship's own silhouette (no ghost hull, no duplicate)
+    float bend = min(thetaE * thetaE / max(r, 0.5 * rs), 0.5 * max(r - 1.15 * rs, 0.0));
+    vec2 radial = (dirS * m.x * elong + perpS * m.y) / r;
+    dispS += radial * bend * (1.0 - mask);
+    chroma += vec3(0.05, 0.0, -0.05) * strength;
+    ringLight = 0.10 * strength * exp(-pow((r - 1.15 * rs) / (0.12 * rs), 2.0));
+    lensDark = 0.35 * strength * exp(-pow((r - 0.95 * rs) / (0.5 * rs), 2.0));
+  }
+
+  // charge: localised heat haze close round the hull (background beyond stays still)
+  if (uHaze > 0.0) {
+    vec2 rel3 = (s - shipS) / max(rs, 1e-4);
+    float rr = length(rel3);
+    float band = exp(-pow((rr - 1.25) / 0.55, 2.0)) * (1.0 - mask);
+    dispS += curl2(rel3 * 2.2 + vec2(0.0, -uTime * 0.7), uTime * 0.5) * rs * 0.035 * uHaze * band;
+  }
+
+  // launch: directional distortion pulse riding the front
+  if (uImpact > 0.0) {
+    float x = (fd - uFront) / max(frontW, 1e-3);
+    float push = -x * exp(-x * x);                    // gaussian derivative: compression just ahead, rarefaction behind
+    float dirGain = 1.0 + 0.7 * clamp(along / max(length(rel), 1e-4), -1.0, 1.0) * (1.0 - uCockpit);
+    dispS += normalize(rel + 1e-5) * push * uImpact * 0.085 * dirGain * (1.0 - uImplode * 2.0);
+    chroma += vec3(0.25, 0.0, -0.25) * uImpact * exp(-x * x);
+  }
+
+  // A+B: the bow wave. A thin, transparent sheet of bent space: a paraboloid round the travel axis, opening backwards, that forms
+  // just ahead of the bow on the launch sound's peak and slides back along the hull and off the stern as the ship accelerates
+  // through it, widening and fading. Ray-intersected analytically (stable at any distance, no noise boiling). Its bending follows
+  // the optical path through the sheet (1 / cos: strongest where it is seen edge-on, a fine curved line of bent light), broken
+  // into patches round the axis and faded where it would face the camera end-on (never a ring); background only, and never
+  // sampling the ship (the ship and the cockpit stay sharp).
+  vec2 bowDisp = vec2(0); float bowLine = 0.0;
+  if (uAB > 0.5 && uBowAmp > 0.002) {
+    vec3 w = uAxis;
+    vec3 ua = normalize(cross(abs(w.y) < 0.99 ? vec3(0, 1, 0) : vec3(1, 0, 0), w)), va = cross(w, ua);
+    float hA = uMajor * uHull, hB = hA / uAspect;
+    vec3 oc = -uShipC;
+    vec3 o = vec3(dot(oc, ua), dot(oc, va), dot(oc, w)), d = vec3(dot(rd, ua), dot(rd, va), dot(rd, w));
+    float tau = uBow;
+    float back = max(tau - 0.12, 0.0) / 0.95;
+    float zTip = hA * (1.25 + 0.3 * smoothstep(0.0, 0.2, tau) - 3.8 * back * back);     // pushed ahead on the surge, then left behind
+    float Rc = hB * (0.85 + 1.6 * smoothstep(0.0, 0.9, tau));                            // the sheet opens as it slides back
+    float rMax = hB * (2.0 + 2.6 * smoothstep(0.0, 0.9, tau));
+    float k = 0.5 / Rc;
+    float qa = k * dot(d.xy, d.xy), qb = d.z + 2.0 * k * dot(o.xy, d.xy), qc = o.z + k * dot(o.xy, o.xy) - zTip;
+    float disc = qb * qb - 4.0 * qa * qc;
+    float axial = abs(d.z);
+    if (disc > 0.0) {
+      float sq = sqrt(disc);
+      for (int h = 0; h < 2; h++) {
+        float t = qa > 1e-6 ? (-qb + (h == 0 ? -sq : sq)) / (2.0 * qa) : (h == 0 ? -qc / qb : -1.0);
+        if (t <= 0.0) continue;
+        vec3 q = o + d * t;
+        float r = length(q.xy);
+        vec3 nl = normalize(vec3(q.xy * 2.0 * k, 1.0));
+        float cosI = abs(dot(nl, d));
+        vec2 dirA = q.xy / max(r, 1e-4);
+        // patches round the axis and along the sheet, drifting slowly (no flicker): light bending through a disturbance
+        float patchy = smoothstep(-0.25, 0.45, gnoise(vec3(dirA * 1.6, r / hB * 0.7 - tau * 0.5 + 3.0)));
+        float env = uBowAmp * patchy * smoothstep(rMax, 0.45 * rMax, r) * smoothstep(0.5 * hB, 1.6 * hB, t);
+        float line = min(1.0 / max(cosI, 0.08) - 1.0, 6.0) * mix(1.0, 0.55, axial * axial);   // edge-on strongest; from behind a broken rim (as warplenspixel.hlsl)
+        float bend = env * (0.25 + line);
+        vec3 nW = ua * nl.x + va * nl.y + w * nl.z;
+        vec3 pV = rd * t;
+        vec2 dirS2 = toS(project(pV + nW * 0.05 * hB)) - toS(project(pV));
+        float hullScreen = hB / (t * 2.0 * uTanHalf);
+        bowDisp += normalize(dirS2 + 1e-6) * min(bend * hullScreen * 0.22 * lv(0.7, 1.0, 1.4), 0.03);
+        bowLine += env * line;
+      }
+    }
+    // never pull the ship into the background
+    vec2 trialUv = toUv(srcS - dispS - bowDisp);
+    float m2 = texture(uMask, pc + (trialUv - pc) / uPlateZoom).r;
+    bowDisp *= (1.0 - mask) * (1.0 - m2);
+    dispS += bowDisp;
+    chroma += vec3(0.12, 0.0, -0.12) * min(bowLine, 1.0);     // a faint spectral split along the bent edge only
+  }
+
+  // streaming: short directional smear away from the focus (not a radial-blur wash), longer with level
+  Breach brk; brk.disp = vec2(0); brk.light = vec3(0);
+  if (uBR > 0.5 && (uBRrefr > 0.002 || uBRglow > 0.002 || uBRcharge > 0.002)) {
+    brk = breach(rd, s);
+    dispS += brk.disp * (1.0 - mask);
+  }
+  vec2 base = srcS - dispS;
+  vec2 fromFoe = base - foeS; float rF = length(fromFoe);
+  vec2 smearDir = uCockpit > 0.5 || length(foeUv - 0.5) < 1.2 ? fromFoe / max(rF, 1e-4) : -dirS;
+  float smear = cruise * lv(0.05, 0.085, 0.13) * min(rF, 1.0) * (1.0 + 0.5 * uEmergency);
+  // the base image stays sharp (planets, nebulae and asteroids recognisable): only point-like light (stars) streaks
+  vec3 bg;
+  bg.r = sky(toUv(base - dispS * chroma.r)).r;
+  bg.g = sky(toUv(base)).g;
+  bg.b = sky(toUv(base - dispS * chroma.b)).b;
+  vec3 streak = vec3(0); float wsum = 0.0;
+  float sj = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  for (int i = 1; i < 16; i++) {
+    float f = (float(i) - sj) / 15.0;
+    float wgt = (1.0 - f) * (1.0 - f);
+    vec2 tuv = toUv(base - smearDir * smear * f);
+    tuv = 1.0 - abs(1.0 - mod(tuv, 2.0));
+    vec3 tap = max(texture(uSky, tuv).rgb - textureLod(uSky, tuv, 3.0).rgb * 1.15, 0.0);   // stars only
+    float l = dot(tap, vec3(0.2126, 0.7152, 0.0722));
+    tap = mix(tap, vec3(l) * vec3(0.9, 0.97, 1.0), max(uDesat, 0.35));   // launch: no tinted smear fragments; travel: natural but cooled
+    streak += tap * wgt; wsum += wgt;
+  }
+  bg += streak / wsum * 3.2 * min(smear * 25.0, 1.0);
+  bg *= 1.0 - lensDark * (1.0 - mask);
+  bg += ringLight * vec3(0.75, 0.85, 1.0);
+  bg += brk.light * (1.0 - mask);       // the Breach: its own restrained light, sky only
+  if (eclE + eclCaustic > 0.0) {
+    bg *= 1.0 - min(0.75 * eclE * (0.8 + 0.4 * eclVar), 0.6) * (1.0 - mask);  // a soft shade, never opaque
+    bg += vec3(0.86, 0.9, 1.0) * 0.85 * min(eclCaustic, 1.2) * (0.7 + dot(bg, vec3(0.3, 0.6, 0.1)) * 3.0) * (1.0 - mask);   // caustics: concentrated sky light   // silver caustics
+  }
+  // the bent light's faint sheen (level colour, never a glow shell)
+  bg += mix(uHue, vec3(1.0), 0.35) * 0.11 * min(bowLine, 2.5) * lv(0.7, 1.0, 1.3) * (1.0 - mask);
+  // compression: the forward sky deepens and cools a little (C), never a uniform wash
+  if (uC > 0.0) {
+    float ahead2 = 1.0 - smoothstep(0.0, 0.7, length(s - foeS));
+    bg *= 1.0 - 0.18 * cruise * uC * ahead2 * lv(0.6, 0.8, 1.0);
+  }
+
+  // the game's sky aurora (lens), as warplenspixel.hlsl: gain = strength x (0.35 + 0.65 motion) x peripheral x exposure x keep
+  if (uB > 0.0 && cruise > 0.001) {
+    vec3 w = uAxis; vec3 ua = normalize(cross(abs(w.y) < 0.99 ? vec3(0, 1, 0) : vec3(1, 0, 0), w)), va = cross(w, ua);
+    float v = acos(clamp(dot(rd, w), -1.0, 1.0)) / 3.14159265;       // 0 at the bow vanishing point, 1 at the stern one
+    float u = atan(dot(rd, va), dot(rd, ua)) * 0.15915494 + 0.5;
+    float axial = sin(3.14159265 * v);
+    float peripheral = (0.3 + 0.7 * smoothstep(0.10, 0.55, axial)) * (0.4 + 0.6 * axial);
+    float gain = cruise * (0.35 + 0.65 * cruise) * peripheral * 0.6 * L4(uAuroraKeep);
+    if (uAB > 0.5 && uBow >= 0.0 && uBow < 1.0) gain *= smoothstep(0.3, 1.0, uBow);
+    gain *= auroraShape(length(s - shipS) / max(rs, 1e-4));
+    vec3 aur = Aurora(u, v, uTime);
+    if (uDbg > 1.5 && uDbg < 3.5) { fragColor = vec4(uDbg > 2.5 ? vec3(gain * 4.0) : aur, 1.0); return; }
+    vec3 lin = pow(max(bg, 0.0), vec3(2.2)) + aur * gain * uAuroraExp;
+    bg = pow(lin, vec3(1.0 / 2.2));
+  }
+
+  // ship: plate (never displaced), lit by the hull light; currents and charge energy in front
+  vec3 shipCol = texture(uPlate, puv).rgb;
+  float lum = dot(shipCol, vec3(0.3, 0.6, 0.1));
+  float hullI = uHullI * (1.0 - 0.8 * uCockpit);
+  if (uDC > 0.5) hullI *= smoothstep(0.55, 0.95, mask);   // D+C: the hull only, not the mask's soft fringe
+  vec3 lit = shipCol * (1.0 + uHullCol * hullI * 1.8) + uHullCol * hullI * 0.05 * smoothstep(0.02, 0.2, lum);
+  // ---- D: Phase Cascade (and the charge that anticipates it): light on the hull's own surfaces, never on space
+    if (uDC > 0.5 && (uPhaseAmp > 0.002 || uChargeE > 0.002)) {          // (uPhaseAmp is 0 without D; the charge is in every variant)
+    bool camInHull = hr.inside;
+    float z = hr.boxHit ? hr.zBox : clamp(hr.zc, -1.2, 1.2);
+    float capDim = hr.boxHit ? 1.0 - 0.7 * hr.boxFacing : 1.0;          // a face square to the travel axis lights all at once: keep it dim
+    // surface detail from the plate: brighter armour and edges catch more of the light
+    vec2 px = 1.5 / uRes;
+    float l0 = dot(texture(uPlate, puv).rgb, vec3(0.3, 0.6, 0.1));
+    float gx = dot(texture(uPlate, puv + vec2(px.x, 0)).rgb - texture(uPlate, puv - vec2(px.x, 0)).rgb, vec3(0.3, 0.6, 0.1));
+    float gy = dot(texture(uPlate, puv + vec2(0, px.y)).rgb - texture(uPlate, puv - vec2(0, px.y)).rgb, vec3(0.3, 0.6, 0.1));
+    float edge = clamp(length(vec2(gx, gy)) * 4.0, 0.0, 1.0);
+    float detail = (0.55 + 0.6 * l0) * (1.0 + 1.4 * edge);                    // game: facing + depth edges, no albedo
+    float fine = 0.8 + 0.4 * gnoise(vec3(z * 14.0, l0 * 6.0, uTime * 1.3));        // fine internal variation
+    vec3 silver = vec3(0.93, 0.96, 1.0);
+    float inside = camInHull ? 0.0 : 1.0;                                          // never across the cockpit interior
+    vec3 light = vec3(0);
+    if (uPhaseAmp > 0.002) {
+      vec2 pf = phaseProfile(z, uPhaseZ) * uPhaseAmp;
+      light += (silver * pf.x * 1.5 + uAccent * pf.y * 0.5) * detail * fine * capDim * lv(0.8, 1.0, 1.25);
+    }
+    if (uChargeE > 0.002) {
+      // charge: faint light on the structure (3), gathering towards the bow (2), focused, with a precursor at the bow (1)
+      float gather = smoothstep(0.3, 0.9, uChargeP);
+      float bias = mix(1.0, smoothstep(-0.6, 1.0, z), gather);
+      float pre = exp(-pow((z - 0.95) / mix(0.35, 0.12, gather), 2.0)) * smoothstep(0.62, 1.0, uChargeP);
+      float shimmer = 0.85 + 0.3 * gnoise(vec3(z * 6.0 + uTime * (0.4 + 1.2 * uChargeP), l0 * 4.0, uTime * 0.5));
+      light += (uAccent * 0.35 * bias * shimmer + mix(uAccent, silver, 0.5) * pre * 0.45) * uChargeE * (0.8 + 0.4 * uChargePulse) * detail * 0.5;
+    }
+    lit += light * inside * smoothstep(0.55, 0.95, mask);                       // the hull only, not the mask's soft fringe
+  }
+  vec3 col = mix(bg, lit, mask);
+
+  float tHull = mask > 0.5 ? (uCockpit > 0.5 ? 1.2 : dist - uMajor / uAspect * uHull * 0.7) : 1e5;
+  if (uB > 0.0 || uEnergy > 0.0) {
+    vec4 f = fieldLab(rd, tHull, pixAngle);
+    col = col * f.a + f.rgb;
+  }
+  // soft highlight shoulder (the game's tonemapper and bloom do this in engine)
+  col = col / (1.0 + max(col - 0.8, 0.0) * 0.6);
+  if (uDbg > 0.5) col = mix(col, vec3(1.0, 0.0, 0.0), clamp(bowLine * 0.4, 0.0, 1.0)) + vec3(0.0, length(bowDisp) * 60.0, 0.0);
+  if (uDbg > 3.5) col = vec3(eclE, eclCaustic, length(dispS) * 50.0);   // bowDebug 4: eclipse shade, caustics, push
+  fragColor = vec4(col, 1.0);
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true });
+function shader(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src.trim()); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); $('info').textContent = gl.getShaderInfoLog(s); }
+  return s;
+}
+const GLSL_COMPAT = `#define float2 vec2
+#define float3 vec3
+#define float4 vec4
+#define int3 ivec3
+#define lerp mix
+#define frac fract
+#define atan2 atan
+#define static
+float saturate(float x) { return clamp(x, 0.0, 1.0); }
+`;
+const prog = gl.createProgram();
+const coreReady = fetch('/core/warpfieldcore.hlsli').then(r => r.text()).then(core => {
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, $('vs').text));
+  const debug = new URLSearchParams(location.search).has('point') ? '#define FIELD_POINT_SAMPLED\n' : '';
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, $('fs').text.replace('//@CORE', GLSL_COMPAT + debug + core)));
+  gl.linkProgram(prog); gl.useProgram(prog);
+});
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+coreReady.then(() => { const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); });
+const U = new Proxy({}, { get: (c, n) => c[n] ?? (c[n] = gl.getUniformLocation(prog, n)) });
+
+// views: field centre (m, view space), travel axis, field major semi-axis (m), aspect, vertical half-fov, hull proxy radius (local)
+const VIEWS = {
+  rear:    { c: [-0.75, -9.2, 40], axis: [0, 0.05, 1], major: 30, aspect: 1.6, fov: 35, hull: 0.34, cockpit: 0 },
+  // chase: the game's default third-person distance puts the camera inside the field (24 m from the centre, major 30 m)
+  chase:   { c: [-0.45, -5.52, 24], axis: [0, 0.05, 1], major: 30, aspect: 1.6, fov: 35, hull: 0.34, cockpit: 0, plate: 'rear', zoom: 40 / 24 },
+  side:    { c: [-8.4, -12.6, 45], axis: [0.85, 0.25, 0.45], major: 30, aspect: 1.6, fov: 35, hull: 0.34, cockpit: 0 },
+  sideclose: { c: [-4.48, -6.72, 24], axis: [0.85, 0.25, 0.45], major: 30, aspect: 1.6, fov: 35, hull: 0.34, cockpit: 0, plate: 'side', zoom: 45 / 24 },
+  cockpit: { c: [0, -1.5, -6], axis: [0, 0, 1], major: 30, aspect: 1.6, fov: 35, hull: 0.34, cockpit: 1 },
+  // Subspace Breach views. cockpit2: the current test ship (recording 02.12.45; hull half length 11.6 m, field major 27.6 m,
+  // aspect 2.5), the eye about 3 m behind its bow. front: a camera ahead of the ship looking back (the plate is the rear one:
+  // the ship image is its stern, a stand-in; the space round it is front-on).
+  cockpit2: { c: [0, -1.8, -8.6], axis: [0, 0, 1], major: 27.6, aspect: 2.5, fov: 35, hull: 0.34, cockpit: 1, fit: [0, 11.6, 2.3] },
+  front:   { c: [-0.2, -3.2, 21], axis: [0, -0.05, -1], major: 27.6, aspect: 2.5, fov: 35, hull: 0.34, cockpit: 0, plate: 'rear', zoom: 40 / 21 },
+  // Recording 19.37.40 (Cinematic4 review): a slim field (aspect 2.5, major 27.6 m) and the close rear camera, inside the field
+  // (close) or just behind it (behind); fly: the camera moving from behind the field in through it (t seconds, any scenario).
+  close:   { c: [-0.2, -3.2, 21], axis: [0, 0.05, 1], major: 27.6, aspect: 2.5, fov: 35, hull: 0.34, cockpit: 0, plate: 'rear', zoom: 40 / 21 },
+  behind:  { c: [-0.2, -3.6, 30], axis: [0, 0.05, 1], major: 27.6, aspect: 2.5, fov: 35, hull: 0.34, cockpit: 0, plate: 'rear', zoom: 40 / 30 },
+  fly:     { c: [-0.2, -3.6, 30], path: t => [-0.2 + 2.5 * Math.sin(t * 0.7), -3.6 + 1.2 * Math.sin(t * 0.45), 44 - 3.6 * Math.min(t, 7)], axis: [0, 0.05, 1],
+             major: 27.6, aspect: 2.5, fov: 35, hull: 0.34, cockpit: 0, plate: 'rear', zoom: 1 },
+};
+const textures = {};
+function loadTex(name) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      textures[name] = t; res();
+    };
+    img.src = '/plates/' + name + '.png';
+  });
+}
+
+// ---------- looks: per-phase envelopes, mirroring WarpBubble's timing (sound peaks: count +0.15 s, engage 0.2 s) ----------
+const S = x => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
+const sat = x => Math.min(Math.max(x, 0), 1);
+// WarpBubble.ChargeBuild / ChargePulse: one continuous build; the counts only add smooth swells
+function chargeBuild(p) { p = sat(p); return S(p / 0.1) * (0.15 + 0.85 * Math.pow(p, 1.6)); }
+function chargePulse(t) {
+  let sum = 0;
+  for (let k = 0; k < 3; k++) { const d = t - k; if (d < 0) continue; sum += (0.6 + 0.2 * k) * (1 - Math.exp(-((d / 0.08) ** 2))) * Math.exp(-d / 0.6) / 0.78; }
+  return Math.min(sum / 1.15, 1);
+}
+const REST = { level: 1, cruise: 0, energy: 0, pulse: 0, haze: 0, front: 0, impact: 0, dissolve: 0, drift: 0, emergency: 0, collapse: 0, desat: 0,
+  hullI: 0, hullCol: [0.6, 0.92, 1.0], release: 1, implode: 0, unfold: 1, size: 1, hue: [0.55, 0.93, 1.0] };
+const unfoldAt = t => t <= 0 ? 0 : 1 - Math.exp(-Math.pow(t / 0.4, 2.2));      // WarpBubble.UnfoldSeconds
+const LEVEL_COLOR = [[0.38, 0.84, 1.0], [0.30, 0.55, 1.0], [0.48, 0.20, 1.0]];   // WarpBubble.LevelColor
+const CHARGE_CYAN = [0.55, 0.93, 1.0];
+const LEVEL_HULL = [[0.35, 0.88, 1.0], [0.30, 0.55, 1.0], [0.55, 0.38, 1.0]];
+function lerp3(a, b, k) { return a.map((x, i) => x + (b[i] - x) * k); }
+function levelHull(l) { const i = Math.min(Math.floor(l - 1), 1), k = l - 1 - i; return lerp3(LEVEL_HULL[i], LEVEL_HULL[i + 1], k); }
+function charging(t, level = 1) {
+  const p = t / 3, e = chargeBuild(p), pulse = chargePulse(t);
+  const hue = lerp3(CHARGE_CYAN, LEVEL_COLOR[Math.round(level) - 1], 0.06 + 0.06 * S((p - 0.9) / 0.1) + 0.82 * S((p - 2 / 3) * 3));
+  return { ...REST, energy: e, pulse, haze: 0, hue,     // no heat haze: the sky is untouched until launch
+    hullI: (0.15 + 0.85 * e) * (0.8 + 0.4 * pulse) * (1 - 0.2 * S((p - 0.965) / 0.035)), hullCol: hue };
+}
+// the sky follows the currents: eased in from just after the impact, mostly there by ~1.2 s (warplenspixel.hlsl reveal)
+function frontAt(t) { const x = Math.max(t - 0.12, 0) / 0.5; return 1 - Math.exp(-Math.pow(x, 2.0)); }
+function launching(t, level) {
+  const f = frontAt(t);
+  const impact = S((t - 0.03) / 0.17) * Math.exp(-Math.max(t - 0.2, 0) / 0.35);
+  const flash = S(t / 0.2) * Math.exp(-Math.max(t - 0.2, 0) / 0.3);
+  const lh = levelHull(level);
+  return { ...REST, level, cruise: 0.6 + 0.4 * S((t - 0.1) / 1.0), unfold: unfoldAt(t), energy: 0, pulse: 1,
+    haze: 0, front: f * 2.6, impact, desat: 1 - S((t - 0.9) / 0.8), hue: LEVEL_COLOR[Math.round(level) - 1],
+    hullI: 0.55 + 1.2 * flash, hullCol: lerp3(lh, lerp3(lh, [1, 1, 1], 0.6), flash) };
+}
+// A+B (Slipstream + bow wave): no radial compression or front. The launch sound's peak (0.2 s) brings a surge of energy on the
+// hull and the bow wave; the charge filaments stretch back into the currents (unfold ~0.9 s); the sky (distortion, streaming)
+// follows the actual speed (sky), not a timed reveal.
+const speedAt = t => 1 - Math.exp(-Math.pow(Math.max(t, 0) / 1.15, 2));
+function launchingAB(t, level) {
+  const flash = S(t / 0.2) * Math.exp(-Math.max(t - 0.2, 0) / 0.28);
+  const lh = levelHull(level);
+  return { ...REST, level, cruise: 0.55 + 0.45 * S(t / 1.2), sky: speedAt(t), unfold: t <= 0 ? 0 : 1 - Math.exp(-Math.pow(t / 0.6, 2.2)),
+    energy: 0, pulse: 1, haze: 0, front: 9, impact: 0, desat: 1 - S((t - 0.9) / 0.8), hue: LEVEL_COLOR[Math.round(level) - 1],
+    bow: t, bowAmp: S(t / 0.2) * Math.exp(-Math.max(t - 0.2, 0) / 0.45) * (1 - S((t - 0.7) / 0.3)),   // as warplenspixel.hlsl (1 s engage event)
+    hullI: 0.55 + 0.75 * flash, hullCol: lerp3(lh, lerp3(lh, [1, 1, 1], 0.5), flash) };
+}
+// D + C (Phase Cascade + Gravitational Eclipse). Charge: light gathers on the structure and towards the bow (no plasma, sky
+// untouched). Launch (0 = the launch sound): a thin phase front runs bow -> stern (eased, 0.65 s) and dissolves at the stern; the
+// eclipse follows it 0.08 s late and settles by 1.2 s; the currents and the sky's travel come in with the speed.
+const DC_ACCENT = [[0.45, 0.88, 1.0], [0.30, 0.50, 1.0], [0.64, 0.42, 1.0]];     // cyan, cobalt, violet accents (core: silver)
+const smoother = x => { x = sat(x); return x * x * x * (x * (6 * x - 15) + 10); };
+const HULL_FIT = [2.0, 7.6, 2.0];      // lab ship: centre 2 m ahead of the plate's ship centre, 15 m long, ~7.6 m across
+const phaseZAt = t => 1.05 - 2.2 * S((t - 0.06) / 0.68);   // the front: forms at the bow, eased along, past the stern by ~0.75 s
+let renderView = 'rear';   // the view being rendered (clip/still pass their own, not the page's)
+function dcCamZ() { const v = VIEWS[renderView]; if (!v) return 9; const c = v.path ? v.path(state.t) : v.c, a = v.axis, n = Math.hypot(...a);
+  const f = v.fit || HULL_FIT; return (-(c[0] * a[0] + c[1] * a[1] + c[2] * a[2]) / n - f[0]) / f[1]; }
+function chargingDC(t, level) {
+  const p = t / 3, e = chargeBuild(p), pulse = chargePulse(t), acc = DC_ACCENT[Math.round(level) - 1];
+  return { ...REST, level, energy: 0, pulse, chargeP: p, chargeE: e, chargePulse: pulse, accent: acc,
+    hullI: 0.12 * e * (0.85 + 0.3 * pulse), hullCol: lerp3([0.9, 0.94, 1.0], acc, 0.5) };
+}
+function launchingDC(t, level) {
+  const acc = DC_ACCENT[Math.round(level) - 1];
+  const flash = S(t / 0.1) * Math.exp(-Math.max(t - 0.1, 0) / 0.25);
+  const zf = phaseZAt(t), pass = Math.exp(-Math.pow((zf - dcCamZ()) / 0.25, 2)) * S(t / 0.1);   // the front passing the cockpit
+  return { ...REST, level, cruise: 0.5 + 0.5 * S((t - 0.3) / 1.2), sky: speedAt(t), energy: 0, pulse: 1, front: 9, desat: 1 - S((t - 0.9) / 0.8),
+    unfold: t <= 0.3 ? 0 : 1 - Math.exp(-Math.pow((t - 0.3) / 0.6, 2.2)), hue: LEVEL_COLOR[Math.round(level) - 1], accent: acc,
+    phaseZ: zf, phaseAmp: S(t / 0.12) * (1 - S((t - 0.55) / 0.3)),
+    eclZ: phaseZAt(t - 0.08), eclAmp: S((t - 0.03) / 0.25) * (1 - S((t - 0.6) / 0.6)),
+    chargeP: 1, chargeE: 1 - S(t / 0.25), chargePulse: 0,
+    hullI: 0.12 + 0.22 * flash + 0.2 * pass, hullCol: lerp3(acc, [0.92, 0.95, 1.0], 0.7) };
+}
+// Subspace Breach (?launch=br): the boundary stands ahead of the bow during the charge (its highlights grow over the last two
+// counts, no refraction); from the launch sound it sweeps bow -> stern (crossing the bow ~0.33 s, the stern ~0.62 s; the hull
+// Phase Cascade is that crossing), refracting, and dissolves past the stern by ~1 s while the currents and the sky take over.
+const BR_AHEAD = 2.4;                                                    // hull half lengths from the hull centre
+const brZAt = t => BR_AHEAD - 5.4 * S(t / 1.0);   // bow ~0.33 s, an eye 3 m behind it ~0.37 s, stern ~0.62 s
+function chargingBR(t, level) {
+  const p = t / 3, base = chargingDC(t, level);
+  return { ...base, brZ: BR_AHEAD, brCharge: Math.pow(S((p - 0.3) / 0.7), 1.4) * (0.85 + 0.3 * base.chargePulse) };
+}
+function launchingBR(t, level) {
+  const base = launchingDC(t, level), z = brZAt(t);
+  return { ...base, phaseZ: z, phaseAmp: S(t / 0.1) * (1 - S((t - 0.55) / 0.3)), eclAmp: 0, brZ: z,
+    brRefr: S(t / 0.15) * (1 - S((t - 0.6) / 0.4)), brGlow: S(t / 0.1) * (1 - S((t - 0.55) / 0.45)),
+    brCharge: (1 - S(t / 0.15)) * 1.15 };
+}
+function cancellingBR(t, from) { const e = S(t / 0.9); return { ...cancellingDC(t, from), brZ: BR_AHEAD, brCharge: (from.brCharge || 0) * (1 - e) }; }
+// cancel: the gathered light eases out from where it got to; no phase front, no eclipse
+function cancellingDC(t, from) {
+  const e = S(t / 0.9);
+  return { ...REST, level: from.level, accent: from.accent, chargeP: from.chargeP, chargeE: from.chargeE * (1 - e), chargePulse: from.chargePulse * (1 - e),
+    hullI: from.hullI * (1 - e), hullCol: from.hullCol };
+}
+function cruising(level) { return { ...REST, level, cruise: 1, front: 9, hullI: 0.5, hullCol: levelHull(level) }; }
+function exiting(t, level) {
+  const k = S(t / 2.0);
+  return { ...REST, level, cruise: 1 - S((t - 0.2) / 2.2), front: 9, dissolve: 0.25 * S(t / 1.0) + 0.65 * S((t - 0.8) / 1.4), size: 1 + 0.1 * S(t / 1) + 0.25 * S((t - 0.8) / 1.2), release: 1 - S(t / 1.6),
+    hullI: 0.5 * (1 - k) + 0.6 * Math.exp(-Math.pow((t - 0.15) / 0.25, 2)), hullCol: lerp3(levelHull(level), [0.85, 0.97, 1.0], 0.5 * (1 - k)) };
+}
+function cancelling(t, from) {
+  const k = S(t / 1.1);
+  const swell = Math.exp(-Math.pow((t - 0.9) / 0.35, 2));
+  const dr = 1 - (1 - S(t / 0.95)) * (1 - S(t / 0.95));
+  const e = S(t / 0.95);     // WarpBubble.Dissipating: energy, swell and colour ease out together from the state reached
+  return { ...REST, energy: from.energy * (1 - e), pulse: from.pulse * (1 - e), size: 1.02 + 0.28 * dr, haze: 0,
+    hue: lerp3(CHARGE_CYAN, from.hue, 1 - e), hullI: from.hullI * (1 - S(t / 0.7)) + 0.25 * swell * (1 - k * 0.5), hullCol: lerp3(CHARGE_CYAN, from.hue, 1 - e) };
+}
+function emergency(t, level) {
+  const em = S(t / 0.12), col = S((t - 0.25) / 0.9);
+  return { ...REST, level, cruise: 1 - S((t - 0.5) / 0.9), front: 9, emergency: em, collapse: col, dissolve: 0.35 + 0.65 * col, size: 1 - 0.45 * col * col,
+    release: 1 - S((t - 0.2) / 0.8), impact: 0.8 * Math.exp(-Math.pow((t - 0.12) / 0.15, 2)), implode: 1,
+    hullI: 0.9 * (1 - col) + 0.3, hullCol: [1.0, 0.45, 0.12] };
+}
+// smooth level change, as in game (depth eases over ~1.5 s)
+function shifting(t, from, to) { const k = S(t / 1.5); return cruising(from + (to - from) * k); }
+
+function look(scn, t, level) {
+  switch (scn) {
+    case 'charge': return state.launch === 'br' ? (t < 3 ? chargingBR(t, level) : launchingBR(t - 3, level))
+      : state.launch === 'dc' ? (t < 3 ? chargingDC(t, level) : launchingDC(t - 3, level))
+      : t < 3 ? charging(t, level) : state.launch === 'ab' ? launchingAB(t - 3, level) : launching(t - 3, level);
+    case 'cruise': return cruising(level);
+    case 'exit': return exiting(t, level);
+    // window.cancelAt: when the charge is cancelled (s; default 1.6, count 2)
+    case 'cancel': { const c = window.cancelAt || 1.6;
+      if (state.launch === 'br') { const from = chargingBR(c, level); return t < c ? chargingBR(t, level) : cancellingBR(t - c, from); }
+      if (state.launch === 'dc') { const from = chargingDC(c, level); return t < c ? chargingDC(t, level) : cancellingDC(t - c, from); }
+      const from = charging(c, level); return t < c ? charging(t, level) : cancelling(t - c, from); }
+    // cancelled at cancelAt, activated again 0.35 s later: the new charge carries on from what is still shown (WarpEffects carry)
+    case 'recharge': {
+      const c = window.cancelAt || 1.6, r = c + 0.35;
+      if (state.launch === 'dc') {
+        const from = chargingDC(c, level);
+        if (t < c) return chargingDC(t, level);
+        if (t < r) return cancellingDC(t - c, from);
+        const left = cancellingDC(r - c, from), u = t - r;
+        if (u >= 3) return launchingDC(u - 3, level);
+        const n = chargingDC(u, level), fade = S(1 - u / 0.8);
+        return { ...n, chargeE: Math.max(n.chargeE, left.chargeE * fade), hullI: Math.max(n.hullI, left.hullI * fade) };
+      }
+      const from = charging(c, level);
+      if (t < c) return charging(t, level);
+      if (t < r) return cancelling(t - c, from);
+      const left = cancelling(r - c, from), u = t - r;
+      if (u >= 3) return launching(u - 3, level);
+      const n = charging(u, level), fade = S(1 - u / 0.8);
+      return { ...n, energy: Math.max(n.energy, left.energy * fade), size: 1 + (left.size - 1) * fade };
+    }
+    case 'emergency': return t < 1 ? cruising(level) : emergency(t - 1, level);
+    case 'sequence': {
+      if (t < 3) return charging(t);
+      if (t < 6) return launching(t - 3, 1);
+      if (t < 9) return shifting(t - 6, 1, 2);
+      if (t < 12.5) return shifting(t - 9, 2, 3);
+      return exiting(t - 12.5, 3);
+    }
+  }
+}
+
+let ready = false;
+function render(state) {
+  renderView = state.view;
+  const v = VIEWS[state.view];
+  const concept = +state.concept;
+  const L = look(state.scenario, state.t, +state.level);
+  gl.viewport(0, 0, 960, 600);
+  const pv = v.plate || state.view;
+  gl.uniform1f(U.uPlateZoom, v.zoom || 1);
+  const skyTex = state.bg ? 'sky-' + state.bg : pv + '-sky';
+  [['uPlate', pv], ['uSky', skyTex], ['uMask', pv + '-mask']].forEach(([n, tex], i) => {
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, textures[tex]); gl.uniform1i(U[n], i);
+  });
+  gl.uniform2f(U.uRes, 960, 600);
+  gl.uniform1f(U.uTime, state.clock);
+  // window.wobble: a small camera sway (stability test: thin structures must not pop as the view moves)
+  const wb = window.wobble ? [0.06 * Math.sin(state.clock * 7.3), 0.04 * Math.cos(state.clock * 5.1), 0.05 * Math.sin(state.clock * 3.7)] : [0, 0, 0];
+  gl.uniform3fv(U.uShipC, (v.path ? v.path(state.t) : v.c).map((x, i) => x + wb[i]));
+  const ax = v.axis, n = Math.hypot(...ax); gl.uniform3f(U.uAxis, ax[0] / n, ax[1] / n, ax[2] / n);
+  gl.uniform1f(U.uMajor, v.major); gl.uniform1f(U.uAspect, v.aspect); gl.uniform1f(U.uTanHalf, Math.tan(v.fov * Math.PI / 180));
+  gl.uniform1f(U.uCockpit, v.cockpit); gl.uniform1f(U.uHull, v.hull);
+  // A alone at full strength; in the combination, A is the subtle complement (1 = subtle, 2 = full)
+  gl.uniform1f(U.uA, concept & 1 ? (concept === 1 ? 2 : 1) : 0);
+  gl.uniform1f(U.uB, concept & 2 ? 1 : 0);
+  gl.uniform1f(U.uC, concept & 4 ? 1 : 0);
+  const energyOn = concept !== 0;
+  gl.uniform1f(U.uLevel, L.level); gl.uniform1f(U.uCruise, concept === 0 ? 0 : L.cruise);
+  gl.uniform1f(U.uEnergy, energyOn && (concept & 2 || concept === 7) ? L.energy : 0); gl.uniform1f(U.uPulse, L.pulse);
+  gl.uniform1f(U.uHaze, energyOn ? L.haze : 0); gl.uniform1f(U.uFront, L.front); gl.uniform1f(U.uImpact, energyOn ? L.impact : 0);
+  gl.uniform1f(U.uDissolve, L.dissolve); gl.uniform1f(U.uDrift, L.drift); gl.uniform1f(U.uEmergency, L.emergency);
+  gl.uniform1f(U.uCollapse, L.collapse); gl.uniform1f(U.uDesat, L.desat); gl.uniform1f(U.uHullI, energyOn ? L.hullI : 0);
+  gl.uniform3fv(U.uHue, L.hue || REST.hue);
+  gl.uniform3fv(U.uHullCol, L.hullCol); gl.uniform1f(U.uRelease, L.release); gl.uniform1f(U.uImplode, L.implode);
+  gl.uniform1f(U.uUnfold, L.unfold); gl.uniform1f(U.uSize, L.size);
+  const br = state.launch === 'br', dc = state.launch === 'dc' || br, dv = br ? 'D' : (state.dcv || 'DC');
+  gl.uniform1f(U.uBR, br ? 1 : 0); gl.uniform1i(U.uBRlayers, 3); gl.uniform1f(U.uBRz, L.brZ ?? 9); gl.uniform1f(U.uBRrefr, L.brRefr || 0);
+  gl.uniform1f(U.uBRglow, L.brGlow || 0); gl.uniform1f(U.uBRcharge, L.brCharge || 0);
+  gl.uniform1f(U.uDC, dc ? 1 : 0); gl.uniform1f(U.uDOn, dv.includes('D') ? 1 : 0); gl.uniform1f(U.uCOn, dv.includes('C') ? 1 : 0);
+  gl.uniform1f(U.uPhaseZ, L.phaseZ ?? 9); gl.uniform1f(U.uPhaseAmp, dv.includes('D') ? (L.phaseAmp || 0) : 0);
+  gl.uniform1f(U.uEclZ, L.eclZ ?? 9); gl.uniform1f(U.uEclAmp, L.eclAmp || 0);
+  gl.uniform1f(U.uChargeP, L.chargeP || 0); gl.uniform1f(U.uChargeE, L.chargeE || 0); gl.uniform1f(U.uChargePulse, L.chargePulse || 0);
+  gl.uniform3fv(U.uAccent, L.accent || [0.45, 0.88, 1.0]); gl.uniform3fv(U.uHullFit, v.fit || HULL_FIT);
+  gl.uniform1f(U.uAB, state.launch === 'ab' || dc ? 1 : 0); gl.uniform1f(U.uBow, L.bow ?? -1); gl.uniform1f(U.uBowAmp, energyOn ? (L.bowAmp || 0) : 0);
+  gl.uniform1f(U.uDbg, window.bowDebug || 0);
+  const AW = window.aurora || {};
+  // aurora: the game's (warplenspixel.hlsl) at an exposure calibrated by eye against recording 23.00.02 (the lab has no
+  // auto-exposure). ?launch=ab: LaunchAB2's (AURORA_KEEP a third, AURORA_CLEAR); window.aurora overrides (old: {keep, shape: 0}).
+  const ab2 = state.launch === 'ab' || dc;
+  gl.uniform4fv(U.uAurW0, AW.w0 || [0, 1.45, 0.7, 0.7]); gl.uniform4fv(U.uAuroraKeep, AW.keep || (ab2 ? [0, 0.1, 0.1, 0.09] : [0, 0.3, 0.25, 0.2]));
+  gl.uniform1f(U.uAuroraExp, AW.exp ?? 16); gl.uniform1f(U.uAurShape, AW.shape ?? (ab2 ? 1 : 0)); gl.uniform1f(U.uSkyK, concept === 0 ? 0 : (L.sky ?? L.cruise));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+const state = { view: 'rear', concept: '7', scenario: 'sequence', level: '1', t: 0, clock: 0, launch: new URLSearchParams(location.search).get('launch') || 'c5',
+  dcv: new URLSearchParams(location.search).get('v') || 'DC', bg: new URLSearchParams(location.search).get('bg') || '' };
+let playing = true, last = performance.now();
+['view', 'concept', 'scenario', 'level'].forEach(id => $(id).onchange = () => { state[id] = $(id).value; state.t = 0; });
+$('t').oninput = () => { state.t = +$('t').value; };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'pause' : 'play'; };
+const LENGTH = { sequence: 16, charge: 6, cruise: 8, exit: 3, cancel: 4, emergency: 3 };
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  if (playing && ready) { state.t += dt; state.clock += dt; if (state.t > LENGTH[state.scenario]) state.t = 0; }
+  $('t').max = LENGTH[state.scenario]; $('t').value = state.t; $('tv').textContent = state.t.toFixed(2);
+  if (ready && !window.capturing) render(state);
+  requestAnimationFrame(frame);
+}
+
+// ---------- capture (used by the comparison sheets and preview clips) ----------
+async function post(url, blob) { await fetch(url, { method: 'POST', body: blob }); }
+const blobOf = async (type, q) => (await fetch(canvas.toDataURL(type, q))).blob();   // toDataURL: toBlob stalls in a hidden pane
+// still: render one state and save it as planning/vfx-lab/previews/<name>.jpg
+window.still = async (name, st) => { render({ ...state, clock: 7.3, ...st }); gl.finish(); await post('/save?name=' + name, await blobOf('image/jpeg', 0.92)); };
+// clip: render a scenario at 30 fps into planning/vfx-lab/previews/seq/<name>/
+window.clip = async (name, st, seconds, fps = 30) => {
+  window.capturing = true;
+  for (let i = 0; i < Math.round(seconds * fps); i++) {
+    const t = (st.t || 0) + i / fps; render({ ...state, ...st, t, clock: 3 + t }); gl.finish();
+    await post('/frame?seq=' + name + '&i=' + i, await blobOf('image/jpeg', 0.9));
+  }
+  window.capturing = false; return 'done';
+};
+Promise.all([coreReady, ...['rear', 'side', 'cockpit', 'cockpit2'].flatMap(v => [loadTex(v), loadTex(v + '-sky'), loadTex(v + '-mask')]),
+  ...['dark', 'nebula', 'planet'].map(b => loadTex('sky-' + b))]).then(() => { ready = true; });
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

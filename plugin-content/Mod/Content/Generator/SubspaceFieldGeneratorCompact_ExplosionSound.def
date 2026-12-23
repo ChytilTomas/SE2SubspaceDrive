@@ -1,0 +1,16 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Game.Client.Effects.Definitions.AudioVisualEffectDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "60de597b-b76c-54dc-bf6c-5c16c6028bc9",
+    "AudioEffect": "event:/SFX/Explosions/ExplosionOxyTank150",
+    "MinimumAudioVelocity": null,
+    "ParticleEffectDefinition": "b41e3b65-0919-4ff9-95b0-72c0ddad7409",
+    "MaxParticleEffectImpulse": 4000,
+    "ProjectileHitOrientation": "HitNormal"
+  }
+}

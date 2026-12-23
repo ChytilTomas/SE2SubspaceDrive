@@ -27,4 +27,11 @@ internal static class BubbleAssets
         new("d84c8b7e-b279-5b8f-acf2-e36401883913"),   // Warp3
         new("ec3cf009-c6d2-59d0-8cec-5ce421d3ea71"),   // Emergency
     ];
+
+    /// <summary>Singularity of the 2.5 m generator (sphere at its real size, mod shader corepixel.hlsl).</summary>
+    public static readonly Guid Singularity = new("b238ea40-472d-540e-a6ce-bdf31c846b82");
+    /// <summary>Singularity of the redesigned 5 m generator (core5pixel.hlsl).</summary>
+    public static readonly Guid Singularity5 = new("acc158fa-792e-51c5-b5c0-0795dc31ffad");
+    /// <summary>Singularity of the 1.5 m generator (core15pixel.hlsl).</summary>
+    public static readonly Guid Singularity15 = new("d4d42085-6e40-509b-8279-d7680df0046a");
 }

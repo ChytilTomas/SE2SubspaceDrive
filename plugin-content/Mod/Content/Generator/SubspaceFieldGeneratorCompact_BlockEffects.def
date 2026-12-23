@@ -1,0 +1,17 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.BlockEffectsComponentDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "dc5d822e-344a-526e-8152-4a9f917792fd",
+    "OnUsedParticleEffects": {
+      "ParticleEffect": null,
+      "Dummy": "587c8d10-a137-56eb-9cad-08faa4c671d2",
+      "Scale": 1
+    },
+    "OnUseAudio": null
+  }
+}

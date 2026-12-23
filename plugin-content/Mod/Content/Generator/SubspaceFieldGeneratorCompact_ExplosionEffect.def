@@ -1,0 +1,16 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.BlockExplosionEffectDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "2adb236d-5217-5386-be1d-beb4dfb7c4cc",
+    "ExplosionEffects": "60de597b-b76c-54dc-bf6c-5c16c6028bc9",
+    "CameraShake": null,
+    "CameraShakeIntensity": 0,
+    "ScorchDecal": null,
+    "ScorchSurfaces": null
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.4511"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Models.ModelAssetData",
+  "$Value": {
+    "MaterialAssignments": [
+      {
+        "MaterialName": "GenCmpMetal",
+        "MaterialReference": "7de2144f-f745-5c19-ad41-1377813baa4c"
+      },
+      {
+        "MaterialName": "GenCopperBar",
+        "MaterialReference": "be597a57-bda4-5e01-98c1-99624db84714"
+      },
+      {
+        "MaterialName": "SubspaceStatus",
+        "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
+      },
+      {
+        "MaterialName": "SubspaceGlass",
+        "MaterialReference": "fe177bf5-6e5a-5521-b37c-bb1200053daa"
+      },
+      {
+        "MaterialName": "PaintedMetalColorable",
+        "MaterialReference": "be89c5c3-25ce-42e9-93f9-72ba32c3d8a7"
+      }
+    ],
+    "MaterialStateOverrides": [],
+    "GeometryAssets": [
+      {
+        "AssetReference": "{G}ef731c12-e57b-563a-87aa-6ad257496a8f",
+        "UsedMaterials": [
+          "GenCmpMetal",
+          "GenCopperBar",
+          "SubspaceStatus",
+          "SubspaceGlass"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0.125,
+            "Y": 0.125,
+            "Z": 0.125
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}e0ecfe2d-4019-5f60-885c-322bb55b71c4",
+        "UsedMaterials": [
+          "GenCmpMetal",
+          "GenCopperBar",
+          "SubspaceStatus",
+          "SubspaceGlass"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}b0d49291-805b-5394-9df4-003b2cc336a6",
+        "UsedMaterials": [
+          "GenCmpMetal",
+          "SubspaceGlass"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}d984a52f-6f34-574b-8d7b-0752c89cf728",
+        "UsedMaterials": [
+          "PaintedMetalColorable"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      }
+    ],
+    "SnapToGrid": false,
+    "SuggestedModelSize": null,
+    "CollisionShapesAsset": {
+      "AssetReference": "{G}5cf362ca-ba64-5331-9d9b-870a461ecb8a",
+      "GroupsByFracture": [],
+      "GeneratePreciseCollider": true
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$Bundles": {
+    "Game2": "4.0.0.943",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.0.0.943"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.GameSystems.Explosions.ResourceContainerBlockDestructionExplosionDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "f944a605-10eb-5a60-83cb-b93f2afe7840",
+    "Explosion": "7431fdc9-8157-58f3-90a6-2cce8dfd577b",
+    "EmptyRadiusScalar": 0.7,
+    "FullRadiusScalar": 1,
+    "EmptyDamageScalar": 0.35,
+    "FullDamageScalar": 1,
+    "ExplosionTriggerThreshold": null
+  }
+}

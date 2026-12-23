@@ -12,6 +12,10 @@
     },
     "MeshPartsToHideWhenActive": [
       {
+        "Key": "577977da-db4a-51de-b993-a6cc564de32c",
+        "Value": "Fracture_01-GenCopperWound_Subpart"
+      },
+      {
         "Key": "1c83247b-1e8f-5bf3-a8e2-e29433e2b327",
         "Value": "Fracture_01-GenStdMetal_Subpart"
       },
@@ -22,6 +26,10 @@
       {
         "Key": "94ea3938-1664-5282-89cf-c3f69f1fefc3",
         "Value": "Fracture_01-SubspaceRing2_Subpart"
+      },
+      {
+        "Key": "c575b775-a2dd-5b7f-935a-82fd9d314b75",
+        "Value": "Fracture_02-GenCopperWound_Subpart"
       },
       {
         "Key": "f7e6a822-d4c6-5387-a16a-e61f3c4491e7",

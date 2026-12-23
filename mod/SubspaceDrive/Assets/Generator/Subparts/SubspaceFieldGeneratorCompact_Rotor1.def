@@ -1,0 +1,61 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Game.Definitions.PrefabDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "abcb8475-fcd2-590f-8869-073a52ad5a93",
+    "_entity": {
+      "Definition": "83ffcac9-7da7-5feb-aea6-c6d0005f07f2",
+      "ObjectBuilders": [
+        {
+          "Key": "3ffea750-7816-5aa4-8463-6d0969bc6ca3",
+          "Value": null
+        },
+        {
+          "Key": "be7dcaa3-071e-5f74-8393-0e0d05b58268",
+          "Value": {
+            "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+            "TransformWithEulerHint": {
+              "Transform": {
+                "Position": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0
+                },
+                "Orientation": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0,
+                  "W": 1
+                }
+              },
+              "EulerHint": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            }
+          }
+        },
+        {
+          "Key": "5f13e1f8-c0ea-55f6-b0d8-c2cce88ab080",
+          "Value": null
+        },
+        {
+          "Key": "30302116-8b55-584d-b316-7db3178968bf",
+          "Value": {
+            "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+            "Children": []
+          }
+        },
+        {
+          "Key": "d647e7ae-0a7c-5e17-b9bc-118bc0c5e770",
+          "Value": null
+        }
+      ],
+      "DebugName": "Ring1"
+    }
+  }
+}

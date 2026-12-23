@@ -17,7 +17,8 @@ AssemblyLoadContext.Default.Resolving += (c, n) =>
     }
     return null;
 };
-return Host.Run(game, plugin);
+// Optional third argument: only the generator sound test, writing its renders to that folder.
+return Host.Run(game, plugin, args.Length > 2 ? args[2] : null);
 
 static class Host
 {
@@ -31,11 +32,17 @@ static class Host
         Console.WriteLine($"{(ok ? "PASS" : "FAIL")} {what}");
     }
 
-    public static int Run(string game, string pluginDir)
+    public static int Run(string game, string pluginDir, string audioDump)
     {
         var asm = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(pluginDir, "SE2SubspaceDrive.dll"));
         foreach (var dll in "VRage.Library;VRage.DCS;VRage.Core;VRage.Core.Game;VRage.Game;VRage.Game.Client;VRage.Physics;VRage.Render;VRage.Audio;VRage.Multiplayer;VRage.Input;VRage.Voxels;VRage.UI;VRage.UI.Shared;Game2.Simulation;Game2.Game;Game2.Client;Avalonia.Base;Avalonia.Controls".Split(';'))
             AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(game, dll + ".dll"));
+
+        if (audioDump != null)
+        {
+            GeneratorAudioRig.Run(asm, game, Path.Combine(pluginDir, "audio"), audioDump, Check);
+            return Done();
+        }
 
         // Phase 6B diagnostic builds only: every reflected member resolves and the native reader JIT-compiles (never called here).
         if (asm.GetType("SE2SubspaceDrive.Game.HavokMotionProbe") is { } probe)
@@ -86,7 +93,98 @@ static class Host
             return Done();
 
         Filter(asm.GetType("SE2SubspaceDrive.Game.SubspaceTransit"));
+        FieldRelease(asm.GetType("SE2SubspaceDrive.Game.WarpBubble"));
+        // the engine's cloners need its type metadata, which only a started game loads
+        Assembly Game(string n) => AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName(n));
+        Keen.VRage.Library.Utils.Singleton<Keen.VRage.Library.Reflection.MetadataManager>.Instance.PushContext(Game("VRage.Library"), Game("VRage.DCS"), Game("Game2.Simulation"));
+        foreach (var name in new[] { "SubspaceFieldGeneratorCompact", "SubspaceFieldGenerator", "SubspaceFieldGeneratorCapital" })
+            foreach (var side in new[] { "Server", "Client" })
+                Migration(Path.Combine(pluginDir, "..", "..", "mod", "SubspaceDrive", "Assets", "Generator", $"{name}_{side}Composition.partialdef"), $"{name} {side}");
+        GeneratorAudioRig.Run(asm, game, Path.Combine(pluginDir, "audio"), null, Check);
         return Done();
+    }
+
+    // A block saved before the explosion part existed, taken through the game's own save migration with the shipped component keys: only the new
+    // part is added, and the stored charge is the saved object itself, unchanged.
+    static void Migration(string composition, string what)
+    {
+        const string ServerPart = "0c3f0524-f8c4-42ee-b468-e721f179d7ab", ClientPart = "b8d72b8c-a76a-4beb-8208-0ace5192750f";
+        try
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(composition));
+            var keys = json.RootElement.GetProperty("$Value").GetProperty("Manipulator").GetProperty("Components").GetProperty("Keys").EnumerateArray().Select(k => k.GetGuid()).ToArray();
+            var old = keys.Where(k => k != new Guid(ServerPart) && k != new Guid(ClientPart)).ToArray();
+            var sim = AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName("Game2.Simulation"));
+            object Part(string type) => Activator.CreateInstance(sim.GetType("Keen.Game2.Simulation." + type, true));
+            object Container(string level)
+            {
+                var ob = Part("WorldObjects.CubeBlocks.ResourceDistribution.Resources.ResourceContainerObjectBuilder");
+                var f = ob.GetType().GetField("CurrentChargeLevel", B);
+                f.SetValue(ob, f.FieldType.GetMethods(B).First(m => m.Name is "op_Implicit" or "op_Explicit" && m.ReturnType == f.FieldType && m.GetParameters()[0].ParameterType == typeof(double))
+                    .Invoke(null, [double.Parse(level, System.Globalization.CultureInfo.InvariantCulture)]));
+                return ob;
+            }
+            var charged = Container("0.5");
+            var level = charged.GetType().GetField("CurrentChargeLevel", B);
+            object before = level.GetValue(charged);
+
+            var definition = (Keen.VRage.DCS.Definitions.EntityCompositeDefinition)RuntimeHelpers.GetUninitializedObject(typeof(Keen.VRage.DCS.Definitions.EntityCompositeDefinition));
+            var id = Guid.NewGuid();
+            void Set(string name, object value)
+            {
+                for (var t = definition.GetType(); t != null; t = t.BaseType)
+                    if (t.GetProperty(name, B | BindingFlags.DeclaredOnly) is { } p) { p.GetSetMethod(true).Invoke(definition, [value]); return; }
+            }
+            Set("Guid", id);
+            Set("Ids", System.Collections.Immutable.ImmutableArray.Create(keys));
+            bool server = keys.Contains(new Guid(ServerPart));
+            int container = server ? keys.Length - 2 : -1;
+            var now = new Keen.VRage.DCS.ObjectBuilders.EntityObjectBuilder { Definition = definition, ObjectBuilders = new() };
+            for (int i = 0; i < keys.Length; i++)
+                now.ObjectBuilders.Insert(keys[i], i, i == container ? Container("0") : keys[i] == new Guid(ServerPart) ? Part("GameSystems.Explosions.BlockDestructionExplosionComponentObjectBuilder") : null);
+            var saved = new Keen.VRage.DCS.ObjectBuilders.EntityObjectBuilderObjectBuilder { Definition = definition, ObjectBuilders = new() };
+            for (int i = 0; i < old.Length; i++)
+                saved.ObjectBuilders.Insert(old[i], i, i == container ? charged : null);
+
+            var context = new Keen.VRage.DCS.Serialization.EOBUpdateContext();
+            context.Index(saved);
+            // the save records the component list of its own time
+            var snapshots = (System.Collections.IDictionary)(typeof(Keen.VRage.DCS.Serialization.EOBUpdateContext).GetProperty("Snapshots", B)?.GetValue(context)
+                ?? typeof(Keen.VRage.DCS.Serialization.EOBUpdateContext).GetField("Snapshots", B).GetValue(context));
+            ((Keen.VRage.DCS.Serialization.EOBSnapshot)snapshots[id]).Components = System.Collections.Immutable.ImmutableArray.Create(old);
+            context.PrepareMigrations(_ => now);
+            context.Migrate(saved);
+
+            Check($"save migration {what}: the block gains exactly the new part ({old.Length} to {keys.Length})", saved.ObjectBuilders.Count == keys.Length && saved.ObjectBuilders.Keys.SequenceEqual(keys));
+            if (server)
+                Check($"save migration {what}: stored charge unchanged ({before})", ReferenceEquals(saved.ObjectBuilders[container], charged) && Equals(level.GetValue(charged), before) && $"{before}".StartsWith("0"));
+        }
+        catch (Exception e) { Check($"save migration {what}: {(e.InnerException ?? e)}", false); }
+    }
+
+    // Quitting in warp crashed the render thread: the field outlived the ship it hangs on. The game's own grid teardown must release it first.
+    static void FieldRelease(Type bubble)
+    {
+        var render = Type.GetType("Keen.Game2.Client.WorldObjects.CubeGrids.GridRenderComponent, Game2.Client", true);
+        var teardown = render.GetMethod("OnBeforeRemovedFromScene", B);
+        var entity = typeof(Keen.VRage.DCS.Components.Entity);
+        object ship = RuntimeHelpers.GetUninitializedObject(entity), other = RuntimeHelpers.GetUninitializedObject(entity);
+        var shells = bubble.GetField("_shells", B);
+        bool Active() => (bool)bubble.GetProperty("Active", B).GetValue(null);
+        void Leaves(object grid)
+        {
+            var component = RuntimeHelpers.GetUninitializedObject(render);
+            typeof(Keen.VRage.DCS.Components.Component).GetProperty("Entity", B).SetValue(component, grid);
+            teardown.Invoke(component, null);
+        }
+        bubble.GetField("_grid", B).SetValue(null, ship);
+        shells.SetValue(null, Array.CreateInstance(shells.FieldType.GetElementType(), 5));     // invalid ids: nothing is sent to a renderer
+        Leaves(other);
+        Check("warp field: another grid leaving the scene does not touch it", Active());
+        Leaves(ship);
+        Check("warp field: released while its own grid leaves the scene", !Active() && bubble.GetField("_grid", B).GetValue(null) == null);
+        Leaves(ship);
+        Check("warp field: a second teardown is harmless and the field stays available", !Active() && (bool)bubble.GetProperty("Available", B).GetValue(null));
     }
 
     static int Done()

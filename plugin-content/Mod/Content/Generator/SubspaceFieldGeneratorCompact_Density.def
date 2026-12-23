@@ -1,0 +1,12 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.CubeBlockDensityDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "afa6fd36-c87b-5d8b-a3c3-658def5d64bf",
+    "MassCurveModifier": 76.974
+  }
+}

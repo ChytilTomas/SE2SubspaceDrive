@@ -21,7 +21,8 @@ internal sealed class FmodSounds(string folder, string bus, bool spatial = false
     /// <summary>Lock the bus early: its channel group exists only after the game's next audio update.</summary>
     public bool Prepare()
     {
-        if (!_locked && Open() && _studio.getBus(bus, out _bus) == RESULT.OK && _bus.lockChannelGroup() == RESULT.OK)
+        // The lock belongs to the bus, not to its caller: when another player here holds it already, the group exists just as well.
+        if (!_locked && Open() && _studio.getBus(bus, out _bus) == RESULT.OK && _bus.lockChannelGroup() is RESULT.OK or RESULT.ERR_ALREADY_LOCKED)
             _locked = true;
         return _locked;
     }
@@ -42,11 +43,11 @@ internal sealed class FmodSounds(string folder, string bus, bool spatial = false
     }
 
     /// <summary>
-    /// A positioned sound. <paramref name="position"/> is relative to the listener, in the game's own convention (what the game gives its
-    /// native events). Plays only through the locked game bus: without it there is no sound, so the volume sliders always apply.
-    /// <paramref name="startFraction"/> starts a loop part-way in, so loops of several blocks do not phase against each other.
+    /// A positioned sound, held until <see cref="Start"/>. <paramref name="position"/> is relative to the listener, in the game's own
+    /// convention (what the game gives its native events). Plays only through the locked game bus: without it there is no sound, so the
+    /// volume sliders always apply. <paramref name="at"/>: seconds into the file.
     /// </summary>
-    public Channel PlaySpatial(string name, float volume, float pitch, VECTOR position, float min, float max, float startFraction = 0)
+    public Channel PlaySpatial(string name, float volume, float pitch, VECTOR position, float min, float max, double at = 0)
     {
         if (!Prepare() || Load(name) is not { } sound || _bus.getChannelGroup(out var group) != RESULT.OK)
             return default;
@@ -56,10 +57,55 @@ internal sealed class FmodSounds(string folder, string bus, bool spatial = false
         channel.set3DMinMaxDistance(min, max);
         channel.setVolume(volume);
         channel.setPitch(pitch);
-        if (startFraction > 0 && sound.getLength(out uint length, TIMEUNIT.PCM) == RESULT.OK)
-            channel.setPosition((uint)(length * Math.Clamp(startFraction, 0, 0.99f)), TIMEUNIT.PCM);
-        channel.setPaused(false);
+        if (at > 0 && sound.getDefaults(out float rate, out _) == RESULT.OK)
+            channel.setPosition((uint)(at * rate), TIMEUNIT.PCM);
         return channel;
+    }
+
+    /// <summary>Starts a held channel, and a second one on exactly the same sample; <paramref name="fade"/>: seconds to fade in.</summary>
+    public static void Start(Channel channel, Channel with, float fade)
+    {
+        if (channel.getDSPClock(out _, out ulong now) == RESULT.OK && _core.getSoftwareFormat(out int rate, out _, out _) == RESULT.OK)
+        {
+            now += 2048;            // a mixer block or two ahead, so both are seen in time
+            foreach (var c in (ReadOnlySpan<Channel>)[channel, with])
+            {
+                c.setDelay(now, 0, false);
+                if (fade > 0)
+                {
+                    c.addFadePoint(now, 0f);
+                    c.addFadePoint(now + (ulong)(rate * fade), 1f);
+                }
+            }
+        }
+        channel.setPaused(false);
+        with.setPaused(false);
+    }
+
+    /// <summary>Where a channel is in its file.</summary>
+    public static double Seconds(Channel channel) =>
+        channel.getCurrentSound(out var sound) == RESULT.OK && sound.getDefaults(out float rate, out _) == RESULT.OK &&
+        channel.getPosition(out uint at, TIMEUNIT.PCM) == RESULT.OK ? at / rate : 0;
+
+    /// <summary>Loads files before they are needed, so starting them does not touch the disk.</summary>
+    public void Preload(IEnumerable<string> names)
+    {
+        if (!Prepare())
+            return;
+        foreach (string name in names)
+            Load(name);
+    }
+
+    /// <summary>Frees every loaded file (channels still playing one stop); they load again on the next use. Only while the game's audio runs.</summary>
+    public int Unload()
+    {
+        int freed = 0;
+        if (_studio.isValid())
+            foreach (var sound in _sounds.Values)
+                if (sound?.release() == RESULT.OK)
+                    freed++;
+        _sounds.Clear();
+        return freed;
     }
 
     public static void Move(Channel channel, VECTOR position)
@@ -82,9 +128,26 @@ internal sealed class FmodSounds(string folder, string bus, bool spatial = false
             return;
         }
         ulong end = now + (ulong)(rate * seconds);
-        channel.addFadePoint(now, 1f);
+        float level = FadeLevel(channel, now);
+        channel.removeFadePoints(now, ulong.MaxValue);
+        channel.addFadePoint(now, level);
         channel.addFadePoint(end, 0f);
         channel.setDelay(0, end, true);
+    }
+
+    /// <summary>The fade points' own gain at a clock (1 without any): a sound faded out while it still fades in must not jump.</summary>
+    private static float FadeLevel(Channel channel, ulong clock)
+    {
+        uint count = 0;
+        if (channel.getFadePoints(ref count, null!, null!) != RESULT.OK || count == 0)
+            return 1;
+        var clocks = new ulong[count];
+        var levels = new float[count];
+        if (channel.getFadePoints(ref count, clocks, levels) != RESULT.OK)
+            return 1;
+        int next = Array.FindIndex(clocks, c => c > clock);
+        return next < 0 ? levels[^1] : next == 0 ? levels[0]
+            : levels[next - 1] + (levels[next] - levels[next - 1]) * ((clock - clocks[next - 1]) / (float)(clocks[next] - clocks[next - 1]));
     }
 
     public static void Stop(ref Channel channel)

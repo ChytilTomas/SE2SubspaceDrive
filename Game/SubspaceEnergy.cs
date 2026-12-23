@@ -114,6 +114,7 @@ internal static partial class SubspaceEnergy
                 v.EnumerateArray().All(e => e.TryGetDouble(out double x) && x >= 0) ? [.. v.EnumerateArray().Select(e => e.GetDouble())] : fallback;
             var s = d with
             {
+                CompactCapacity = N("compactCapacitySC", d.CompactCapacity), CompactRecharge = N("compactRechargeSCps", d.CompactRecharge),
                 StandardCapacity = N("standardCapacitySC", d.StandardCapacity), StandardRecharge = N("standardRechargeSCps", d.StandardRecharge),
                 CapitalCapacity = N("capitalCapacitySC", d.CapitalCapacity), CapitalRecharge = N("capitalRechargeSCps", d.CapitalRecharge),
                 ReferenceMassTonnes = Math.Max(1, N("referenceMassTonnes", d.ReferenceMassTonnes)),
@@ -154,17 +155,20 @@ internal static partial class SubspaceEnergy
         (double)c.ResourceEntity.GetReadPtr<ResourceContainerComponent.ResourceContainerData>().Definition.Value.MaxChargingRate / K;
 
     /// <summary>Every Subspace Generator block on the assembly's grids, in id order (the index the harness refers to).</summary>
-    private static List<(ResourceContainerComponent Container, CubeBlockComponent Block, string Id, bool OnAnchor)> Generators(Session server, ShipAssembly assembly)
+    private static List<(ResourceContainerComponent Container, CubeBlockComponent Block, string Id, bool OnAnchor)> Generators(Session server, ShipAssembly assembly) => Generators(server, assembly.Grids);
+
+    // the anchor grid first
+    private static List<(ResourceContainerComponent Container, CubeBlockComponent Block, string Id, bool OnAnchor)> Generators(Session server, IReadOnlyList<Entity> grids)
     {
         var found = new List<(ResourceContainerComponent Container, CubeBlockComponent Block, string Id, bool OnAnchor)>();
-        foreach (var grid in assembly.Grids)
+        foreach (var grid in grids)
         {
             if (grid.TryGet<CubeGridComponent>() is not { } cube)
                 continue;
             foreach (var block in cube.CubeBlockStorage.GetAllCubeBlocks())
                 if (block != null && SubspaceGenerator.IsGenerator(block.Definition.Guid) &&
                     block.Entity.TryGet<ResourceContainerComponent>() is { } c && SubspaceGenerator.Readable(server, c))   // in scene, not one being removed
-                    found.Add((c, block, block.Entity.DEntity.ToString(), grid == assembly.Anchor));
+                    found.Add((c, block, block.Entity.DEntity.ToString(), grid == grids[0]));
         }
         return [.. found.OrderBy(g => g.Id, StringComparer.Ordinal)];
     }
@@ -193,6 +197,10 @@ internal static partial class SubspaceEnergy
             : block.TryGet<FunctionalBlockComponent>() is { Working: true });
         return SubspacePool.Ineligible(authorized, onAnchor, shared, working);
     }
+
+    /// <summary>The warp keys' question: do these grids (the pilot's first) hold a generator the pool would accept now?</summary>
+    public static bool HasEligible(Session server, IReadOnlyList<Entity> grids, Entity pilot, bool inTransit) =>
+        Generators(server, grids).Where((g, i) => Ineligible(g.Block.Entity, pilot, i, g.OnAnchor, out _, inTransit) == null).Any();
 
     /// <summary>The eligible pool (id order) and the assembly's other generators; why the drive cannot use it otherwise.</summary>
     private static (List<Member> Pool, List<Member> Others) Discover(Session server, ShipAssembly assembly, Entity pilot, out string? why)

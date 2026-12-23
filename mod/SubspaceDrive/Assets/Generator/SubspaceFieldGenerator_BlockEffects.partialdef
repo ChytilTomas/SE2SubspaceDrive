@@ -11,9 +11,92 @@
     "Manipulator": {
       "Guid": "3568f64f-0192-58b3-93f5-e6f11707638d",
       "OnUsedParticleEffects": {
-        "ParticleEffect": "cc286fe2-692c-5f55-8599-d70bc802d107",
+        "ParticleEffect": null,
         "Dummy": "587c8d10-a137-56eb-9cad-08faa4c671d2",
         "Scale": 1
+      },
+      "OnDamagedBlockParticleEffect": {
+        "$DeltaEncoded": true,
+        "Keys": [
+          "f25d4ebf-a23d-48ba-8a6d-b158e89f3dbe",
+          "3ce2745e-0989-4256-86e6-76d5fa6100b7",
+          "3d39ba93-7995-45ae-b15b-aabc8b7dd504"
+        ],
+        "Changed": [
+          {
+            "Kind": "Update",
+            "Index": 0,
+            "Value": {
+              "ParticleEffects": {
+                "$DeltaEncoded": true,
+                "Keys": [
+                  "80f946e0-8968-4032-b911-f0e8bb2820bd"
+                ],
+                "Changed": [
+                  {
+                    "Kind": "Update",
+                    "Index": 0,
+                    "Value": {
+                      "ParticleEffect": "2113ece5-6d63-4753-b12a-83664c3b22e9",
+                      "Scale": 2.0
+                    }
+                  }
+                ],
+                "Removed": []
+              }
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 1,
+            "Value": {
+              "ParticleEffects": {
+                "$DeltaEncoded": true,
+                "Keys": [
+                  "92d61473-88b0-416b-a1f0-272b0e1c4c8f"
+                ],
+                "Changed": [
+                  {
+                    "Kind": "Update",
+                    "Index": 0,
+                    "Value": {
+                      "ParticleEffect": "153c14c0-07c3-4bc2-b73e-0d848202dde7",
+                      "Scale": 2.0
+                    }
+                  }
+                ],
+                "Removed": []
+              }
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 2,
+            "Value": {
+              "ParticleEffects": {
+                "$DeltaEncoded": true,
+                "Keys": [
+                  "bcc9898d-7fa6-4625-ab82-9be661c7a94a"
+                ],
+                "Changed": [
+                  {
+                    "Kind": "Update",
+                    "Index": 0,
+                    "Value": {
+                      "ParticleEffect": "e9aad6d7-5923-4a7f-bd13-77c7918bd43c",
+                      "Scale": 2.0
+                    }
+                  }
+                ],
+                "Removed": []
+              }
+            }
+          }
+        ],
+        "Removed": []
+      },
+      "OnBlockDeathParticleEffect": {
+        "Scale": 1.0
       },
       "OnUseAudio": null
     },

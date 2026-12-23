@@ -1,0 +1,860 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.Models.BlockModelComponentDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "b4382873-d76d-5684-b62f-26f7da0371a8",
+    "Model": "{G}5f56ed61-8451-5eab-89ef-28592c7ab336",
+    "Dummies": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "9fddaecf-1381-57b7-9907-23383384dd3a",
+        "51808d61-5bf2-5931-9f13-6cf52ca4a9f9",
+        "eac67c13-87a8-507e-9c5c-33cbe309d4fa",
+        "30ad3b17-5b7d-583b-af45-95da79349719",
+        "c7a3607d-bbed-50ff-98c0-ead9f7288100",
+        "57fc5416-231a-5145-821d-de6f0b1cbccf"
+      ],
+      "Changed": [
+        {
+          "Kind": "Insert",
+          "Index": 0,
+          "Value": {
+            "Name": "TerminalRight",
+            "Transform": {
+              "Transform": {
+                "Position": {
+                  "X": 0.627,
+                  "Y": 0.125,
+                  "Z": -0.543
+                },
+                "Orientation": {
+                  "X": 0,
+                  "Y": -0.70710677,
+                  "Z": 0,
+                  "W": 0.70710677
+                }
+              },
+              "EulerHint": {
+                "X": 0,
+                "Y": -90,
+                "Z": 0
+              }
+            },
+            "Scale": {
+              "X": 0.18,
+              "Y": 0.18,
+              "Z": 0.06
+            },
+            "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+            "SupportingFracture": {
+              "Id": "Fracture_02"
+            },
+            "HighlightSection": {
+              "Id": "TerminalRight"
+            }
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 1,
+          "Value": {
+            "Name": "TerminalRight2",
+            "Transform": {
+              "Transform": {
+                "Position": {
+                  "X": 0.627,
+                  "Y": 0.125,
+                  "Z": 0.793
+                },
+                "Orientation": {
+                  "X": 0,
+                  "Y": -0.70710677,
+                  "Z": 0,
+                  "W": 0.70710677
+                }
+              },
+              "EulerHint": {
+                "X": 0,
+                "Y": -90,
+                "Z": 0
+              }
+            },
+            "Scale": {
+              "X": 0.18,
+              "Y": 0.18,
+              "Z": 0.06
+            },
+            "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+            "SupportingFracture": {
+              "Id": "Fracture_02"
+            },
+            "HighlightSection": {
+              "Id": "TerminalRight"
+            }
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 2,
+          "Value": {
+            "Name": "RotatingSubpart",
+            "Transform": {
+              "Transform": {
+                "Position": {
+                  "X": 0.125,
+                  "Y": 0.125,
+                  "Z": 0.125
+                },
+                "Orientation": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0,
+                  "W": 1
+                }
+              },
+              "EulerHint": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            },
+            "Scale": {
+              "X": 1,
+              "Y": 1,
+              "Z": 1
+            },
+            "Type": "e86609b7-1980-5e64-8f34-c65a5adfa316",
+            "SupportingFracture": null
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 3,
+          "Value": {
+            "Name": "RotatingSubpart2",
+            "Transform": {
+              "Transform": {
+                "Position": {
+                  "X": 0.125,
+                  "Y": 0.125,
+                  "Z": 0.125
+                },
+                "Orientation": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0,
+                  "W": 1
+                }
+              },
+              "EulerHint": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            },
+            "Scale": {
+              "X": 1,
+              "Y": 1,
+              "Z": 1
+            },
+            "Type": "afd71ba6-0287-59b0-a864-b3105bdcb39a",
+            "SupportingFracture": null
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 4,
+          "Value": {
+            "Name": "Particles",
+            "Transform": {
+              "Transform": {
+                "Position": {
+                  "X": 0.125,
+                  "Y": 0.125,
+                  "Z": 0.125
+                },
+                "Orientation": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0,
+                  "W": 1
+                }
+              },
+              "EulerHint": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            },
+            "Scale": {
+              "X": 1,
+              "Y": 1,
+              "Z": 1
+            },
+            "Type": "e9f28118-a0cf-4c6c-b6ad-2e0719e6cf5a",
+            "SupportingFracture": null
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 5,
+          "Value": {
+            "Name": "SubspaceCore",
+            "Transform": {
+              "Transform": {
+                "Position": {
+                  "X": 0.125,
+                  "Y": 0.125,
+                  "Z": 0.125
+                },
+                "Orientation": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0,
+                  "W": 1
+                }
+              },
+              "EulerHint": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              }
+            },
+            "Scale": {
+              "X": 1,
+              "Y": 1,
+              "Z": 1
+            },
+            "Type": "587c8d10-a137-56eb-9cad-08faa4c671d2",
+            "SupportingFracture": null
+          }
+        }
+      ],
+      "Removed": []
+    },
+    "FractureModel": "{G}4c3cdbeb-6776-5349-a898-90d56c4023f2",
+    "DamagedModel": "{G}f4855cfd-f5e7-5668-8b0d-d2ab3627078f",
+    "BuildProgressModels": [
+      {
+        "Key": "87a6c03c-d220-5279-9a98-51d8005bedad",
+        "Value": {
+          "BuildRatioLowerBound": 0,
+          "Model": "{G}4c3cdbeb-6776-5349-a898-90d56c4023f2",
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "7b36a181-d4a2-53f1-8184-3166a4be4fab",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "5b1af811-9726-5522-ae15-94e97f24a897",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e1cd5fe2-6340-5928-a2f6-a46370c0e8a5",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "c79bbb82-0751-57c5-9d79-5dd306765927",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "5aff2310-869f-5aff-b469-2d5a6469c463",
+                "Value": {
+                  "MeshPart": "Fracture_01-SubspaceRing1_Subpart",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "1692f147-75dd-592f-8e67-e6b2dcde7d60",
+                "Value": {
+                  "MeshPart": "Fracture_01-SubspaceRing2_Subpart",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7dbe11b9-2184-5bfb-b892-738ad3ae927d",
+                "Value": {
+                  "MeshPart": "Fracture_01-SubspaceStatus",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "76eb1f6b-27a4-5a97-8533-aba4f62dea01",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "662f15c6-8424-52ca-a304-9ae943a2f120",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a0610592-a15f-507a-9c2e-778d237507fb",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "2606d9b1-fed7-59dc-805d-e243651ac8e5",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a82f3d56-08c4-5e5b-851a-dcec379647b5",
+                "Value": {
+                  "MeshPart": "Fracture_02-SubspaceRing1_Subpart",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "85604102-2c22-5469-99fb-c326698a37a5",
+                "Value": {
+                  "MeshPart": "Fracture_02-SubspaceRing2_Subpart",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "4603ba77-555a-5a3a-b5e8-a123fe369092",
+                "Value": {
+                  "MeshPart": "Fracture_02-SubspaceStatus",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "061f4903-f066-5763-ad4b-a1ad596f402b",
+        "Value": {
+          "BuildRatioLowerBound": 0.1,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "dc3dfa06-797e-5d10-b86c-fa9b611a1a95",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "0fd180b8-4d6f-5e7b-b184-a9f9cca65790",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "6dcc530f-2f06-5cde-a5e4-3ae95f5f2984",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "64697451-69d0-5fb6-b6e3-6caa9829b660",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "c8e42f29-1ebe-53c5-8484-c6f88183af5f",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "62c28fd6-8ffa-5ed5-a06a-2b3d0790b1d8",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a96a7c07-96f0-523b-9efd-8760288508f5",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "eaa8e864-8475-50af-8e2b-d698db4d733f",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "9134a38e-59b7-5146-8793-9e7d4a2c8647",
+        "Value": {
+          "BuildRatioLowerBound": 0.2,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "8c11de4a-ecc6-5f68-8d58-55ec84841b8d",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "030bd72d-d691-5b4b-a802-238805ca2e67",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "8789d5e2-e6f4-50a0-bb08-30b1c72b1978",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7e5dd1d1-e6f1-5e70-bdf5-d65af038b9ff",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b85a32dc-3e7c-54f6-9503-dc21cff4de9d",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "8e8fc4a3-fd27-5332-a56b-c0b974a87d73",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "cec7db19-ba32-5650-bf1d-20eda150cf7e",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "481e7980-c7a5-5037-b838-c10ae0e42094",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "5578fd6f-c726-50b4-ad28-f26e7ae9eafe",
+        "Value": {
+          "BuildRatioLowerBound": 0.3,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "f3912f58-2769-5180-aae9-2963710b8cb0",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "18f2578d-6b07-5200-af09-f475780feef2",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b7d72267-e9f4-5d25-8c83-1070033a7bb0",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "378e711a-0557-52fe-b641-7be063af4f50",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e4aea32d-4cc8-5e65-a9d7-2f72ffafb0f8",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "95d5d232-9d71-5276-b521-1b2430f2ae3c",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "d21c34f9-ec1b-5e78-a766-7b1773d0ea9c",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "bc387fc0-2249-511b-86c3-5ed4db9243b0",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "12c62a8a-af2f-5134-b7ed-959dc3366fb9",
+        "Value": {
+          "BuildRatioLowerBound": 0.5333,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "d0415274-ad7d-55fd-9ff9-20e608675d19",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a82f2bb7-9173-5332-931c-6492975a233a",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "3c250c5b-6452-553d-b805-3b6a853d87f8",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "ab37b6af-9ebe-54f6-bcc5-b704c0a84aef",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "00e28b91-09cb-549d-90af-6b9dae8123dd",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "62268eef-18e4-559d-8425-9668bbb47c9d",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "5d15cfdc-0327-5189-b1c9-2da19aa40b46",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "c0278633-e2b6-576e-bc68-a476838064d0",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "78f0e7e8-29c5-5dd5-af2f-b356b3c62b63",
+        "Value": {
+          "BuildRatioLowerBound": 0.7667,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "445638e9-77c3-50fb-ab2c-25b02873a94c",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e81d1414-a516-5daf-bd4b-511f0e44af53",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "d7d95838-0d29-5abd-af00-993c2ed4e870",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a34282b2-bc97-585e-b86e-3c9840777cf9",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7713f80a-b615-5edc-a6eb-f0b69cd5d0da",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "90c06a5b-1d48-5f3d-a520-a97172849641",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCmpMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "d508ad82-93d4-5047-9fae-68267b233a02",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperBar",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "84081b1b-f839-5b3d-95a1-566062cd8484",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "00b0f076-90b5-5c97-b88a-4fc920d9c0d3",
+        "Value": {
+          "BuildRatioLowerBound": 1,
+          "Model": "{G}5f56ed61-8451-5eab-89ef-28592c7ab336",
+          "PartChanges": {
+            "_data": []
+          }
+        }
+      }
+    ]
+  }
+}

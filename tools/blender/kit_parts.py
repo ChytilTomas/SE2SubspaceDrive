@@ -11,7 +11,7 @@ opt = lambda k, d=None: ARGV[ARGV.index(k) + 1] if k in ARGV else d
 QUICK = '--quick' in ARGV
 ATLAS_RES = globals().get('ATLAS_RES', 2048)          # metal atlas size set by the variant script
 RES = int(opt('--res', ATLAS_RES // 4 if QUICK else ATLAS_RES))
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = os.path.abspath(os.path.join(KIT, '..', '..'))
 TEX = os.path.join(ROOT, 'mod', 'SubspaceDrive', 'Assets', 'Generator', 'Textures', VARIANT)
 OUT_JSON = os.path.join(ROOT, 'mod', 'blender', VARIANT.lower() + '-game.json')
 
@@ -88,7 +88,10 @@ def bm_lathe(prof, A, C, seg, a0=0.0, a1=TAU, ref=None):
 
 def cyl(C, A, r, t0, t1, seg=32, rin=0.0):
     prof = [(t0, rin), (t0, r), (t1, r), (t1, rin)]
-    return bm_lathe(prof, A, C, seg)
+    bm = bm_lathe(prof, A, C, seg)
+    if seg == 6 and not rin: HEX[id(bm)] = (bm, C, A, r, t0, t1)
+    return bm
+HEX = {}      # hexagonal cylinders under construction: as detail (extra) they are screw heads
 
 def oct_poly(r, cx=0, cy=0, n=8):
     return [(cx + r * math.cos((i + .5) * TAU / n), cy + r * math.sin((i + .5) * TAU / n)) for i in range(n)]
@@ -119,6 +122,8 @@ MATS = {
     'vent':    ((.012, .012, .014), .3, .70, 0.0, False),
     'lamp':    ((.10, .14, .16), .2, .20, 0.0, False),   # bake look under the emissive strips
 }
+MATS.update(globals().get('EXTRA_MATS', {}))      # a variant may retune classes or add its own
+WOUND = globals().get('WOUND', set())                 # wound wire: tone varies from turn to turn and coil to coil
 BAKE_SOCKETS = {}
 def make_bake_material(name, albedo, metal, rough, mask, wear):
     m = bpy.data.materials.new('H_' + name); m.use_nodes = True
@@ -129,8 +134,10 @@ def make_bake_material(name, albedo, metal, rough, mask, wear):
     L(tc.outputs['Object'], noise.inputs['Vector'])
     big = N('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = 1.6; big.inputs['Detail'].default_value = 3
     L(tc.outputs['Object'], big.inputs['Vector'])
+    ca = N('ShaderNodeAttribute'); ca.attribute_type = 'GEOMETRY'; ca.attribute_name = 'calm'      # 1 on parts whose plain faces take a tiling material (kit_bake.py tile_plain)
+    broad = N('ShaderNodeMix'); broad.data_type = 'FLOAT'; L(ca.outputs['Fac'], broad.inputs['Factor']); L(big.outputs['Fac'], broad.inputs[2]); broad.inputs[3].default_value = .5; broad = broad.outputs[0]
     # edge mask: bevel-rounded normal against the true face normal (convex and concave edges), broken up by noise
-    bev = N('ShaderNodeBevel'); bev.inputs['Radius'].default_value = .004; bev.samples = 16
+    bev = N('ShaderNodeBevel'); bev.inputs['Radius'].default_value = globals().get('WEAR', .003); bev.samples = 16
     geo = N('ShaderNodeNewGeometry')
     dot = N('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
     L(bev.outputs[0], dot.inputs[0]); L(geo.outputs['True Normal'], dot.inputs[1])
@@ -138,13 +145,15 @@ def make_bake_material(name, albedo, metal, rough, mask, wear):
     L(dot.outputs['Value'], edge.inputs['Value'])
     brk = N('ShaderNodeMapRange'); brk.inputs['From Min'].default_value = .30; brk.inputs['From Max'].default_value = .55
     L(noise.outputs['Fac'], brk.inputs['Value'])
+    cv = N('ShaderNodeAttribute'); cv.attribute_type = 'GEOMETRY'; cv.attribute_name = 'curved'; flat_ = N('ShaderNodeMath'); flat_.operation = 'MULTIPLY_ADD'; flat_.inputs[1].default_value = -1; flat_.inputs[2].default_value = 1; L(cv.outputs['Fac'], flat_.inputs[0])      # 1 on wide facets of curved faces (kit_bake.py mark_curved): no edge there
+    ed = N('ShaderNodeMath'); ed.operation = 'MULTIPLY'; L(edge.outputs[0], ed.inputs[0]); L(flat_.outputs[0], ed.inputs[1])
     wm = N('ShaderNodeMath'); wm.operation = 'MULTIPLY'; wm.use_clamp = True
-    L(edge.outputs[0], wm.inputs[0]); L(brk.outputs[0], wm.inputs[1])
+    L(ed.outputs[0], wm.inputs[0]); L(brk.outputs[0], wm.inputs[1])
     # sparse fine scratches (stretched Voronoi edges, masked by low-frequency noise), counted as wear
     sv = N('ShaderNodeMapping'); sv.inputs['Scale'].default_value = (9, 9, 1.2); L(tc.outputs['Object'], sv.inputs['Vector'])
     vo = N('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 3.5; L(sv.outputs[0], vo.inputs['Vector'])
     sl = N('ShaderNodeMapRange'); sl.inputs['From Min'].default_value = .008; sl.inputs['From Max'].default_value = 0; L(vo.outputs['Distance'], sl.inputs['Value'])
-    sm = N('ShaderNodeMapRange'); sm.inputs['From Min'].default_value = .55; sm.inputs['From Max'].default_value = .65; L(big.outputs['Fac'], sm.inputs['Value'])
+    sm = N('ShaderNodeMapRange'); sm.inputs['From Min'].default_value = .55; sm.inputs['From Max'].default_value = .65; L(broad, sm.inputs['Value'])
     sm.inputs['To Max'].default_value = 1.0 if mask > 0 else .2      # scratches mostly on the paint
     sc_ = N('ShaderNodeMath'); sc_.operation = 'MULTIPLY'; sc_.use_clamp = True; L(sl.outputs[0], sc_.inputs[0]); L(sm.outputs[0], sc_.inputs[1])
     wx = N('ShaderNodeMath'); wx.operation = 'MAXIMUM'; L(wm.outputs[0], wx.inputs[0]); L(sc_.outputs[0], wx.inputs[1])
@@ -153,8 +162,8 @@ def make_bake_material(name, albedo, metal, rough, mask, wear):
     else:
         wmask = wx.outputs[0]
     # albedo: base with broad tone variation, worn edges lighter bare metal
-    var = N('ShaderNodeMapRange'); var.inputs['To Min'].default_value = .93; var.inputs['To Max'].default_value = 1.07
-    L(big.outputs['Fac'], var.inputs['Value'])
+    var = N('ShaderNodeMapRange'); var.inputs['To Min'].default_value = .95; var.inputs['To Max'].default_value = 1.05
+    L(broad, var.inputs['Value'])
     base = N('ShaderNodeRGB'); base.outputs[0].default_value = (*albedo, 1)
     # per-plate tone: face attribute tdev (0 where absent) set per part, so neighbouring armour plates read as separate pieces
     td = N('ShaderNodeAttribute'); td.attribute_type = 'GEOMETRY'; td.attribute_name = 'tdev'
@@ -173,13 +182,26 @@ def make_bake_material(name, albedo, metal, rough, mask, wear):
     mm = N('ShaderNodeMix'); mm.data_type = 'FLOAT'; L(wmask, mm.inputs['Factor']); L(mv.outputs[0], mm.inputs[2])
     mm.inputs[3].default_value = max(metal, .9)
     # roughness: noise variation, worn edges smoother
-    rv = N('ShaderNodeMapRange'); rv.inputs['To Min'].default_value = rough - .10; rv.inputs['To Max'].default_value = rough + .10
-    L(big.outputs['Fac'] if metal > .5 else noise.outputs['Fac'], rv.inputs['Value'])     # metals: broad satin patches
-    rm = N('ShaderNodeMix'); rm.data_type = 'FLOAT'; L(wmask, rm.inputs['Factor']); L(rv.outputs[0], rm.inputs[2])
+    rv = N('ShaderNodeMapRange'); k_ = .05 if metal > .5 else .07; rv.inputs['To Min'].default_value = rough - k_; rv.inputs['To Max'].default_value = rough + k_
+    L(broad if metal > .5 else noise.outputs['Fac'], rv.inputs['Value'])     # metals: broad satin patches
+    # micro surface: fine orange peel on paint, drawn lines on bare metal (roughness only; the metals' tone follows by a few per cent)
+    fm = N('ShaderNodeMapping'); g_ = globals().get('GRAIN', 260); fm.inputs['Scale'].default_value = (g_, g_, g_) if metal < .5 else (g_ * 1.6, g_ * 1.6, g_ * .035); L(tc.outputs['Object'], fm.inputs['Vector'])
+    fn = N('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 1; fn.inputs['Detail'].default_value = 2; L(fm.outputs[0], fn.inputs['Vector'])
+    if metal > .5:      # level faces: the lines run along y (along z they would only show their ends)
+        f2 = N('ShaderNodeMapping'); f2.inputs['Scale'].default_value = (g_ * 1.6, g_ * .035, g_ * 1.6); L(tc.outputs['Object'], f2.inputs['Vector']); sp = N('ShaderNodeSeparateXYZ'); L(geo.outputs['True Normal'], sp.inputs[0])
+        ab = N('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L(sp.outputs[2], ab.inputs[0]); gt = N('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .75; L(ab.outputs[0], gt.inputs[0])
+        mx = N('ShaderNodeMix'); mx.data_type = 'VECTOR'; L(gt.outputs[0], mx.inputs['Factor']); L(fm.outputs[0], mx.inputs[4]); L(f2.outputs[0], mx.inputs[5]); L(mx.outputs[1], fn.inputs['Vector'])
+    fr = N('ShaderNodeMapRange'); fr.inputs['From Min'].default_value = .3; fr.inputs['From Max'].default_value = .7; k_ = .035 if metal < .5 else .045; fr.inputs['To Min'].default_value = -k_; fr.inputs['To Max'].default_value = k_; L(fn.outputs['Fac'], fr.inputs['Value'])
+    ra = N('ShaderNodeMath'); ra.operation = 'ADD'; L(rv.outputs[0], ra.inputs[0]); L(fr.outputs[0], ra.inputs[1])
+    rm = N('ShaderNodeMix'); rm.data_type = 'FLOAT'; L(wmask, rm.inputs['Factor']); L(ra.outputs[0], rm.inputs[2])
     rm.inputs[3].default_value = .32
+    if name in WOUND:
+        wn = N('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 5; wn.inputs['Detail'].default_value = 1; L(tc.outputs['Object'], wn.inputs['Vector'])
+        wv = N('ShaderNodeMapRange'); wv.inputs['From Min'].default_value = .3; wv.inputs['From Max'].default_value = .7; wv.inputs['To Min'].default_value = .80; wv.inputs['To Max'].default_value = 1.12; L(wn.outputs['Fac'], wv.inputs['Value'])
+        w2 = N('ShaderNodeMath'); w2.operation = 'MULTIPLY'; L(t2.outputs[0], w2.inputs[0]); L(wv.outputs[0], w2.inputs[1]); L(w2.outputs[0], tone.inputs['Scale'])
     kv = N('ShaderNodeValue'); kv.outputs[0].default_value = mask
     km = N('ShaderNodeMix'); km.data_type = 'FLOAT'; L(wmask, km.inputs['Factor']); L(kv.outputs[0], km.inputs[2]); km.inputs[3].default_value = 0
-    BAKE_SOCKETS[m.name] = {'albedo': gm.outputs[0], 'metal': mm.outputs[0], 'rough': rm.outputs[0], 'mask': km.outputs[0], 'em': em}
+    BAKE_SOCKETS[m.name] = {'albedo': gm.outputs[0], 'metal': mm.outputs[0], 'rough': rm.outputs[0], 'mask': km.outputs[0], 'calm': ca.outputs['Fac'], 'em': em}
     return m
 HMAT = {k: make_bake_material(k, *v) for k, v in MATS.items()}
 
@@ -246,13 +268,61 @@ TERMINAL_BOX = []     # min, max corner of the terminal access cover: the export
 def part(*a, **k):
     p = Part(*a, **k); PARTS.append(p); return p
 
+# ---- game bake: small prominent detail gets game faces of its own, baked at BOOST times the density (every copy shares one island, so it costs next to nothing)
+BOOST, LIFT = globals().get('BOOST', 3.0), globals().get('LIFT', .0006)
+def low_patch(bm, boost=BOOST, mat=None):
+    if not globals().get('BAKE'): bm.free(); return None
+    lo = new_obj(bm, 'L', 'LOW'); lo.data.materials.append(low_material(mat or METAL)); lo['boost'] = boost; lo['src'] = lo['site'] = call_site()
+    vs = [v.co for v in lo.data.vertices]; lo['grp'] = group_of(sum(vs, Vector()) / len(vs)); LOWS.append(lo); return lo
+def low_disc(c, N, r, n=None):
+    """A recessed fastener's own face, just above the plate and inside its counterbore."""
+    c, N = Vector(c), Vector(N).normalized(); U = perp(N); V = N.cross(U); bm = bmesh.new(); n = n or DISC; r *= math.cos(math.pi / 10) / math.cos(math.pi / n)      # the washer always fits
+    bm.faces.new([bm.verts.new(c + N * LIFT + (U * math.cos(TAU * k / n) + V * math.sin(TAU * k / n)) * r) for k in range(n)]); return low_patch(bm)
+def low_quad(c, N, U, w, h, boost=BOOST):
+    c, N, U = Vector(c), Vector(N).normalized(), Vector(U).normalized(); V = N.cross(U); bm = bmesh.new()
+    bm.faces.new([bm.verts.new(c + N * LIFT * .25 + U * w / 2 * a + V * h / 2 * b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); return low_patch(bm, boost)
+TILE_TURNS = 8        # turns across the winding texture (tools/make-generator-tiles.py)
+def tiled(frames, along, pitch, mat='GenCopperWound', strands=None, closed=False, wrap=True):
+    """Game surface of a winding, textured by the tiling copper material instead of the atlas. frames: (origin, U, V, outline); along: position of every frame, in turns
+    (or in metres with strands: the strand coordinate at both ends of every outline edge, for wire that runs lengthwise). pitch: metres per turn or strand."""
+    if not globals().get('BAKE'): return None
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); R = [[bm.verts.new(O + U * u + V * v) for u, v in o] for O, U, V, o in frames]; n = len(R[0]); W = TILE_TURNS * pitch
+    m = len(R) - (0 if closed else 1)
+    for i in range(m):
+        a, b = R[i], R[(i + 1) % len(R)]; o = frames[i][3]; s0, s1 = along[i], along[i + 1]; per = 0.0
+        for k in range(n if wrap else n - 1):
+            j = (k + 1) % n; L = math.dist(o[k], o[j]); f = bm.faces.new([a[k], a[j], b[j], b[k]])
+            if strands:
+                if strands[k] is None: bm.faces.remove(f); continue
+                w0, w1 = strands[k]; q = [(s0 / W, w0 / TILE_TURNS), (s0 / W, w1 / TILE_TURNS), (s1 / W, w1 / TILE_TURNS), (s1 / W, w0 / TILE_TURNS)]
+            else: q = [(per / W, s0 / TILE_TURNS), ((per + L) / W, s0 / TILE_TURNS), ((per + L) / W, s1 / TILE_TURNS), (per / W, s1 / TILE_TURNS)]
+            for l, uv in zip(f.loops, q): l[uvl].uv = uv
+            per += L
+    c = sum((v.co for v in R[0]), Vector()) / n; f = R[0][0].link_faces[0]; f.normal_update()       # outward: seen from the outline's middle
+    if f.normal.dot(f.calc_center_median() - (c + sum((v.co for v in R[1]), Vector()) / n) / 2) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    return low_patch(bm, 1, mat)
+def unlow(p):
+    """Keep only the bake copy of the part just built (its game surface is a tiled one)."""
+    if globals().get('BAKE'): bpy.data.objects.remove(LOWS.pop())
+    return p
+def screw_head(bm):
+    """Game surface of a proud hexagon head: a real one from HEX_REAL radius up, and a disc for its washer (small heads: for both)."""
+    h = HEX.pop(id(bm), None)
+    if not h or h[0] is not bm or not globals().get('BAKE') or h[5] - h[4] < .3 * h[3]: return      # (a flat hexagon is a marking, not a screw)
+    _, C, A, r, t0, t1 = h; C, A = Vector(C), Vector(A).normalized(); None if r < globals().get('HEX_MIN', 0) else low_disc(C + A * max(t0, 0), A, r * 1.42)
+    tip = C + A * t1; tip.x -= round(tip.x / 10) * 10      # ring groups stand 10 m apart
+    if r >= HEX_REAL and max(map(abs, tip)) < H + 5e-4:      # on a contact face the head stays flat, inside the block's cell
+        U = perp(A); V = A.cross(U); b = bmesh.new(); R = [[b.verts.new(C + A * t + (U * math.cos(TAU * k / 6) + V * math.sin(TAU * k / 6)) * r) for k in range(6)] for t in (t0, t1)]
+        b.faces.new(R[1]); [b.faces.new([R[0][k], R[0][(k + 1) % 6], R[1][(k + 1) % 6], R[1][k]]) for k in range(6)]; low_patch(b)
+HEX_REAL, DISC = globals().get('HEX_REAL', .0105), globals().get('DISC', 10)
 def extra(bm, mat, bh=.004):
+    screw_head(bm)
     hi = new_obj(bm, 'X_' + mat, 'HIGH'); hi.data.materials.append(HMAT[mat]); add_mod_bevel(hi, bh, 2); HIGHS.append(hi); return hi
 
 def call_site():
     """Line in the variant script (gen_*.py) that built the part, for the connectivity report."""
     f = sys._getframe(1)
-    while f and not os.path.basename(f.f_code.co_filename).startswith('gen_'): f = f.f_back
+    while f and not os.path.basename(f.f_code.co_filename).startswith('gen_') and not (f.f_code.co_filename == '<string>' and f.f_globals.get('SITE_FNS') and f.f_code.co_name in SITE_FNS): f = f.f_back
     return f.f_lineno if f else 0
 def emit(bm, mat, grp='base'):
     ob = new_obj(bm, 'E', 'EMIT'); ob.data.materials.append(low_material(mat)); ob['grp'] = grp; ob['site'] = call_site(); EMITS.append(ob); return ob
@@ -271,6 +341,7 @@ def bolt(c, N, r=.011):
     if not hosts:
         extra(cyl(c, N, r * 1.2, -.004, .007, 6), 'gun', .0015); return
     for p in hosts: p.cut(cyl(c, N, r * 1.9, -.011, .02, 24))
+    low_disc(c, N, r * 1.9)
     extra(carved(cyl(c, N, r * 1.35, -.011, -.003, 20), cyl(c, N, r * .55, -.006, .002, 6)), 'gun', .001)
 def bolts4(c, N, U, w, h, inset=.035, r=.011):
     N, U = Vector(N), Vector(U); V = N.cross(U)

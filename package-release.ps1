@@ -2,9 +2,9 @@
 # Everything comes from one git commit (default HEAD, which must be clean): the DLL is built twice from clean exports of
 # that commit and must be byte-identical; Mod\ (the committed SDK export in plugin-content\Mod), audio, voice, configuration and
 # licences are taken from the same commit. Never touches bin\ deployments or any world; does not launch the game.
-#   .\package-release.ps1                          -> dist\SubspaceDrive-v0.1.0-alpha.zip (+ .sha256)
+#   .\package-release.ps1                          -> dist\SubspaceDrive-v0.2.0.zip (+ .sha256)
 # Run it from PowerShell (Windows tar.exe); Git Bash's tar breaks the clean export.
-param([string]$Version = '0.1.0-alpha', [string]$Ref = 'HEAD')
+param([string]$Version = '0.2.0', [string]$Ref = 'HEAD')
 $ErrorActionPreference = 'Stop'
 $repo = $PSScriptRoot
 $name = 'SE2SubspaceDrive'
@@ -33,7 +33,7 @@ function Export([string]$dir, [string[]]$paths) {
 # 1. Reproducible DLL: two clean builds of the commit, from two different paths.
 $hashes = foreach ($tag in 'a', 'b') {
     $src = Join-Path $tmp "src-$tag"
-    Export $src @("$name.csproj", ':(glob)*.cs', 'Game', 'SE2Core', 'tools/find-game.ps1')
+    Export $src @("$name.csproj", ':(glob)*.cs', 'Game', 'SE2Core', 'tools/find-game.ps1', 'subspace.json', 'warp.json')
     dotnet build (Join-Path $src "$name.csproj") -c Release "-p:Game2Dir=$game2" -p:ContinuousIntegrationBuild=true "-p:SourceRevisionId=$commit" --nologo -v q | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "Release build failed ($tag)." }
     (Get-FileHash (Join-Path $src "bin\Release\$name.dll") -Algorithm SHA256).Hash
@@ -56,7 +56,7 @@ Set-Content (Join-Path $out 'built-for.txt') $gameVersion -Encoding ascii
 # 3. Verify: required files, nothing from development, nothing machine-specific.
 $required = "$name.dll", '0Harmony.dll', '0Harmony-LICENSE.txt', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.txt', 'launch.cmd', 'launch.ps1',
     'find-game.ps1', 'built-for.txt', 'subspace.json', 'warp.json', 'Mod\SubspaceDrive.vrgproj', 'Mod\Content\contentcache.vrb',
-    'Mod\Content\definitionsets.vrb', 'audio\engage.wav', 'audio\generator_charge_loop.wav', 'voice\emergency.wav', 'voice\insufficient.wav', 'voice\obstacle.wav'
+    'Mod\Content\definitionsets.vrb', 'audio\engage.wav', 'audio\generator_compact_loop.wav', 'audio\generator_standard_loop.wav', 'audio\generator_capital_loop.wav', 'voice\emergency.wav', 'voice\insufficient.wav', 'voice\obstacle.wav'
 foreach ($r in $required) { if (-not (Test-Path -LiteralPath (Join-Path $out $r))) { throw "Package is missing $r" } }
 $all = Get-ChildItem $out -Recurse -File
 $bad = $all | Where-Object { $_.Name -match '^(autotest.*\.json|dev-subspace\.txt|experimental-creative\.txt|keys\.(json|log)|build-info\.json|no-.*\.txt)$' -or $_.Extension -in '.pdb', '.props', '.local', '.dmp', '.log' }

@@ -1,4 +1,4 @@
-// Phase 7A: original Standard (2.5 m) and Capital (5 m) Subspace Field Generator models.
+// Original Subspace Field Generator models: Standard (2.5 m), Advanced (5 m, the block's prefix is Capital) and Compact (1.5 m).
 // Writes FBX LODs, .model assets, collision glTFs and metas into mod/SubspaceDrive/Assets/Generator/Models/<Variant>, plus
 // Models/manifest.json, which tools/make-generator-mod.py reads to write the definitions (subparts, build stages, dummies).
 // Run: node mod/make-generator-models.cjs        (deterministic: same input, same files and asset IDs)
@@ -6,9 +6,9 @@
 // The mesh kit (obox, profile, panels, cylinder, rod, bolt, tube, prism, grillePanel, LOD part culling) and the ASCII FBX
 // writer are reused from SE2LaserPowerTransmission mod/make-transmitter.cjs (same author, MIT).
 // Rings are native nested subparts (vanilla gyroscope pattern): Ring1 stands in the front plane and turns about the block's
-// x axis on the side-tower bearings, Ring2 about Ring1's z axis, Ring3 (Capital) about Ring2's x axis. All axes pass through the
+// x axis on the side-tower bearings, Ring2 about Ring1's z axis. All axes pass through the
 // block centre, so the generator asserts the movement envelopes (solids of revolution and distance shells) stay clear.
-// Visual specification: the Phase 7A six-view reference sheets (Standard and Capital Subspace Generator).
+// Visual specification: the Phase 7A six-view reference sheets (collision, LOD and fracture rules; the looks were redesigned in December 2026).
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
@@ -35,6 +35,7 @@ const stripes = 'WarningStripes', brushed = 'BrushedMetal', grille = 'GratingMet
 // low charge, depleted, warning). Their model default is the not-working look; the block's material swapper lights some while working.
 const core = 'SubspaceCore', filament = 'SubspaceFilament', status = 'SubspaceStatus', warn = 'SubspaceWarning';
 const charge = i => 'SubspaceCharge' + i, ringGlow = i => 'SubspaceRing' + i;
+const glass = 'SubspaceGlass';
 const vanillaRef = {};
 for (const name of [shell, grey, black, chrome, yellow, stripes, brushed, grille, terminal, dull, 'EmissiveOff'])
   vanillaRef[name] = read(path.join(VANILLA, 'BlockMaterials', name + '.def')).$Value.Guid;
@@ -43,7 +44,7 @@ function materialRef(name) {
   const base = name.replace(/_Subpart$/, '');
   if (vanillaRef[base]) return vanillaRef[base];
   if (base === core || base === filament) return modMaterial('SubspaceCoreDormant');
-  if (/^Gen(Std|Cap)Metal[A-Z]?$/.test(base)) return modMaterial(base);      // baked atlases (tools/blender)
+  if (/^Gen(Std|Cap|Adv|Cmp)Metal[A-Z]?$|^Gen(Copper(Wound|Bar)|Paint|Gunmetal|Steel)$/.test(base) || base === glass) return modMaterial(base);      // baked atlases (tools/blender), the family's tiling copper, the 1.5 m chamber's glass
   if (base === 'SubspaceStdCore' || base === 'SubspaceCapCore') return modMaterial(base + 'Dormant');
   if (/^Subspace(Status|Warning|Charge\d|Ring\d)$/.test(base)) return vanillaRef.EmissiveOff;
   throw new Error('no material for ' + name);
@@ -256,14 +257,33 @@ const VARIANTS = {
     housing: [[.815,.845,.11,chrome],[.845,.89,.19,brushed],[.89,.96,.30,shell],[.96,1.0,.26,dull]],
     rings: [{R:.67, w:.10, d:.10, ta:.02, tw:.018, segs:4, hubR:.10, pinR:.032, boss:.04},
             {R:.48, w:.06, d:.08, ta:.015, tw:.012, segs:2, hubR:.065, pinR:.026, boss:.025}]},
-  // Capital: game mesh and baked textures from tools/blender/gen_capital.py
-  Capital: {s:2, H:2.5, zc:.15, coreR:.60, innerReach:1.17, coreZ:1, frame: frameCapital, source: path.join(__dirname, 'blender', 'capital-game.json'),
-    FR: frames([{n:yAxis, a:zAxis}, {n:yAxis, a:xAxis}, {n:xAxis, a:zAxis, cage:zAxis}]),
-    housing: [[1.62,1.66,.22,chrome],[1.66,1.72,.36,brushed],[1.72,1.80,.47,shell],[1.80,1.86,.40,dull]],
-    rings: [{R:1.38, w:.22, d:.24, ta:.04, tw:.04, segs:4, hubR:.18, pinR:.06, boss:.08},
-            {R:1.02, w:.14, d:.17, ta:.03, tw:.03, segs:3, hubR:.12, pinR:.045, boss:.06},
-            {R:0.74, w:.11, d:.17, ta:.022, tw:.018, segs:2, hubR:.08, pinR:.032, boss:.04}]},
+  // Advanced: "Advanced Containment", the 5 m generator (tools/blender/gen5m/gen_c.py --bake).
+  // Ring 1 is the six-claw rotor on its slewing bearing (axis y),
+  // ring 2 the wound hoop between two claws (axis x). gap: the pins run in sleeves with 6 mm of clearance.
+  Advanced: {s:2, H:2.5, zc:.15, frame: null, source: path.join(__dirname, 'blender', 'advanced-game.json'), gap: .005,
+    FR: [{n:yAxis, a:yAxis, c:xAxis, ref:xAxis}, {n:yAxis, a:xAxis, c:zAxis}],
+    rings: [{R:1.45, w:.30, d:.60, tw:0}, {R:1.315, w:.11, d:.17, tw:.012}]},
+  // Compact: "Integrated Axial Cartridge" (tools/blender/gen15m/gen_g.py --bake), 1 x 1 x 1.5 m, so E gives its half extents. Its main axis z has two rotors that turn against each other
+  // beside the core: neither carries the other (siblings). tube: the glass chamber. sweep: finer clearance check, m. Small enough for four LODs (SDK).
+  Compact: {s:.4, H:.75, E:[.5,.5,.75], zc:0, frame: null, source: path.join(__dirname, 'blender', 'compact-game.json'), gap: .0025, siblings: true, levels: [0,1,2,4], debris: [1,1,2],
+    tube: {ro:.472, ri:.458, h:.352, clear:.0145}, sweep: {step:.004, bin:.002, merge:.004}, faces: ['z'],
+    FR: [{n:zAxis, a:zAxis, c:yAxis, ref:xAxis}, {n:zAxis, a:mul(zAxis,-1), c:yAxis, ref:xAxis}],
+    rings: [{R:.417, w:.05, d:.038, tw:0, z:.365}, {R:.417, w:.05, d:.038, tw:0, z:-.365}]},
 };
+// The glass chamber: outer and inner wall without the end faces (seated in the collars). The material culls back faces: near outer and far inner wall are drawn.
+function tube(m, T, n) {
+  for (const [r, sg] of [[T.ro, 1], [T.ri/Math.cos(Math.PI/n), -1]])      // the flats of the inner wall stand at ri
+     for (let i = 0; i < n; i++) {
+    const at = (k, z) => [r*Math.cos(k*tau/n), r*Math.sin(k*tau/n), z*T.h], nm = k => [sg*Math.cos(k*tau/n), sg*Math.sin(k*tau/n), 0];
+    let c = [[i,-1],[i+1,-1],[i+1,1],[i,1]]; if (sg < 0) c = c.reverse();
+    m.faces.push({points: c.map(([k,z]) => at(k,z)), normals: c.map(([k]) => nm(k)), uv: c.map(([k,z]) => [k/n, z/2+.5]), material: glass, stage: 0});
+  }
+}
+// Last LOD of the 1.5 m block: two end cassettes and one face per column, so the core stays visible between them.
+function impostorCartridge(m) {
+  for (const s of [-1, 1]) m.box([0,0,s*.6], [.98,.98,.29], shell);
+  for (let i = 0; i < 4; i++) { const a = tau/8 + i*tau/4, d = [Math.cos(a), Math.sin(a), 0], t = [-d[1], d[0], 0], p = (u, z) => add(add(mul(d,.62), mul(t,u)), [0,0,z]); m.faces.push({points: [p(-.05,-.46), p(.05,-.46), p(.05,.46), p(-.05,.46)], material: shell, stage: 0}); }
+}
 const perpOf = axis => unit(cross(Math.abs(axis[2])>.9?xAxis:up,axis));
 let KS = 1;   // part-culling and fastener scale (kit thresholds are for 2.5-5 m parts)
 const radial = (F, t) => add(mul(F.a, Math.cos(t)), mul(F.c, Math.sin(t)));
@@ -586,130 +606,14 @@ function frameStandard(m, V) {
   void zc;
 }
 
-// ---------------------------------------------------------------- Capital frame (5 m): sheet "Capital Subspace Generator"
-// Its own heavy architecture: raised emitter housing on a deep top beam, stepped outer towers with hexagonal shoulder armour,
-// inner pillars kinked round the ring sweep, top and bottom diagonal braces, big corner blocks (access hatch left, fin grille
-// right), 3D cooling fin stacks and inverted-V braces on the tower sides, a thick plinth with vents and a status strip.
-// Depths follow the side view: tower 1.2 m, top and lower body 1.7-1.9 m, plinth 3.1 m on a full-cell footing.
-function frameCapital(m, V) {
-  const H = 2.5;
-  // ---- plinth
-  stage = 0;
-  m.obox([0, 0, -2.39], [4.88, 4.88, .14], .03, black);
-  underside(m, V, .04, 2.44);
-  m.obox([0, 0, -1.99], [3.5, 2.9, .66], .05, dull);
-  m.obox([0, 0, -1.675], [3.3, 2.1, .04], .015, black);
-  for (const [a, b] of corners) {
-    const cx = a*2.07, cy = b*1.17;
-    m.obox([cx, cy, -1.96], [.74, .76, .72], .07, shell);
-    m.bolt([cx + a*.22, b*1.55, -1.75], [0, b, 0], .025);
-    m.box([cx, b*1.552, -2.15], [.5, .008, .06], black);
-    annulus(m, up, -1.62, -1.59, .09, .14, chrome, S(24), [cx, cy, 0]);
-    m.cylinder([cx, cy, -1.605], up, .01, .09, black, S(20), xAxis);
-  }
-  for (const sx of [-1, 1]) {
-    m.obox([sx*2.0, 0, -1.98], [.88, 1.6, .7], .05, grey);
-    louvre(m, [sx*2.44, 0, -2.08], [sx, 0, 0], yAxis, 1.0, .24, 5, .03);
-  }
-  for (const sy of [-1, 1]) {
-    const N = [0, sy, 0];
-    plate(m, [0, sy*1.45, -1.74], N, xAxis, 2.9, .14, .04, shell, false);
-    xz(m, [[-.62, -1.84], [.62, -1.84], [.62, -2.36], [-.62, -2.36]], sy*1.45, sy*1.53, shell, .02);
-    xz(m, [[-.98, -2.12], [.98, -2.12], [.86, -2.36], [-.86, -2.36]], sy*1.45, sy*1.50, grey, .015);
-    if (sy < 0) slot(m, [0, -1.53, -2.02], N, xAxis, .55, .06, status);
-    else louvre(m, [0, 1.53, -2.0], N, xAxis, .8, .14, 3, .02);
-    plate(m, [0, sy*1.53, -2.24], N, xAxis, .7, .16, .02, grey);
-    for (const sx of [-1, 1]) {
-      louvre(m, [sx*1.38, sy*1.452, -2.2], N, zAxis, .26, .46, 8, .05);
-    }
-  }
-  // ---- pedestal, spindles
-  xy(m, oct(.66), -1.67, -1.60, shell, .03);
-  xy(m, oct(.52), -1.60, -1.575, grey, .015);
-  for (let i = 0; i < 8; i++) { const t = i*tau/8; m.bolt([Math.cos(t)*.59, Math.sin(t)*.59, -1.60], up, .022); }
-  spindle(m, V, -1, -1.575, .32);
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) xz(m, [[sx*.95, -1.66], [sx*1.35, -1.66], [sx*1.35, -1.50], [sx*.95, -1.50]], sy*.22, sy*.54, shell, .025);
-  // ---- towers
-  for (const sx of [-1, 1]) {
-    const X = [sx, 0, 0];
-    stage = 1;
-    // outer tower: side silhouette in three depths, front armour plates, outer edge plates
-    xz(m, mirror([[1.80, -1.67], [2.40, -1.67], [2.40, 1.70], [2.02, 2.22], [1.80, 2.22]], sx), -.60, .60, shell, .04);
-    yz(m, [[-.95, -1.67], [.95, -1.67], [.95, -.95], [.75, -.70], [-.75, -.70], [-.95, -.95]], sx*1.80, sx*2.36, shell, .04);
-    yz(m, [[-.75, 1.25], [.75, 1.25], [.85, 1.40], [.85, 2.10], [.62, 2.30], [-.62, 2.30], [-.85, 2.10], [-.85, 1.40]], sx*1.82, sx*2.30, dull, .04);
-    for (const sy of [-1, 1]) {
-      const F = [0, sy, 0];
-      xz(m, mirror([[1.86, 1.36], [2.36, 1.36], [2.36, 1.66], [2.04, 2.10], [1.86, 2.10]], sx), sy*.85, sy*.90, dull, .015);
-      xz(m, mirror([[1.86, -.62], [2.36, -.62], [2.36, 1.20], [1.86, 1.20]], sx), sy*.60, sy*.645, shell, .015);
-      for (const z of [-.45, 1.05, 1.55, 2.0]) m.bolt([sx*2.25, sy*(z > 1.3 ? .90 : .645), z], F, .022);
-      m.box([sx*2.11, sy*.647, .3], [.02, .006, 1.5], black);
-    }
-    for (const [z0, z1] of [[-.40, .45], [.55, 1.20]]) plate(m, [sx*2.40, 0, (z0 + z1)/2], X, yAxis, .9, z1 - z0, .04, shell);
-    // access plate, slot and cooling fins on the tower side (side view)
-    louvre(m, [sx*2.44, 0, .92], X, yAxis, .5, .1, 2, .02);
-    fins(m, [sx*2.30, 0, 1.70], X, zAxis, .70, 1.0, 7, .13);
-    fins(m, [sx*2.36, 0, -1.30], X, zAxis, .60, 1.0, 8, .12);
-    for (const sy of [-1, 1]) yz(m, [[sy*.10, -.42], [sy*.32, -.42], [sy*.86, -.98], [sy*.64, -.98]], sx*2.36, sx*2.47, dull, .02);
-    // inner pillars: kinked round the ring sweep (upper and lower parts, angled ends), lit strip
-    xz(m, mirror([[1.47, .82], [1.80, .50], [1.80, 1.87], [1.47, 1.87]], sx), -.42, .42, shell, .03);
-    xz(m, mirror([[1.47, -1.67], [1.80, -1.67], [1.80, -.30], [1.47, -.62]], sx), -.42, .42, shell, .03);
-    for (const sy of [-1, 1]) {
-      slot(m, [sx*1.62, sy*.42, -1.05], [0, sy, 0], zAxis, .5, .06, status);
-      slot(m, [sx*1.62, sy*.42, 1.4], [0, sy, 0], zAxis, .4, .06, status);
-      for (const z of [-1.5, -.8, 1.0, 1.75]) m.bolt([sx*1.53, sy*.42, z], [0, sy, 0], .02);
-    }
-    // corner blocks at the foot of the tower: access hatch (left), fin grille (right)
-    for (const sy of [-1, 1]) {
-      const F = [0, sy, 0];
-      m.obox([sx*2.12, sy*.78, -1.30], [.62, .34, .74], .05, shell);
-      if (sx < 0) plate(m, [sx*2.12, sy*.95, -1.30], F, xAxis, .4, .5, .03, grey);
-      else fins(m, [sx*2.12, sy*.95, -1.30], F, zAxis, .54, .38, 6, .05);
-    }
-    // diagonal braces: lower A-frame to the plinth, upper to the top beam (front and back planes)
-    for (const sy of [-1, 1]) {
-      xz(m, mirror([[1.04, -1.67], [1.30, -1.67], [1.80, -.86], [1.80, -.62]], sx), sy*.30, sy*.46, grey, .025);
-      xz(m, mirror([[1.28, 1.87], [1.50, 1.87], [1.80, 1.55], [1.80, 1.33]], sx), sy*.30, sy*.46, grey, .025);
-    }
-    // conduits along the inner pillars
-    stage = 2;
-    for (const sy of [-1, 1]) {
-      const y = sy*.52;
-      pipe(m, [[sx*1.40, y, 1.87], [sx*1.42, y, 1.60], [sx*1.62, y, 1.30], [sx*1.70, y, 1.0]], .05);
-      pipe(m, [[sx*1.70, y, -.55], [sx*1.62, y, -.85], [sx*1.30, y, -1.40], [sx*1.20, y, -1.67]], .05);
-    }
-  }
-  // ---- top: deep beam, upper corner blocks, raised emitter housing with violet strip, spindle housing under it
-  stage = 2;
-  xz(m, [[-1.80, 1.87], [1.80, 1.87], [1.80, 2.24], [-1.80, 2.24]], -.70, .70, dull, .04);
-  for (const sy of [-1, 1]) {
-    for (const sx of [-1, 1]) plate(m, [sx*1.28, sy*.70, 2.05], [0, sy, 0], xAxis, .7, .26, .03, shell);
-  }
-  for (const sx of [-1, 1]) {
-    xz(m, mirror([[1.30, 1.87], [1.84, 1.87], [1.84, 2.18], [1.60, 2.46], [1.30, 2.46]], sx), -.80, .80, shell, .04);
-    for (const sy of [-1, 1]) xz(m, mirror([[1.36, 1.93], [1.78, 1.93], [1.78, 2.15], [1.58, 2.39], [1.36, 2.39]], sx), sy*.80, sy*.83, dull, .01);
-    for (const sy of [-1, 1]) m.bolt([sx*1.57, sy*.85, 2.15], [0, sy, 0], .022);
-    annulus(m, up, 2.45, 2.475, .07, .11, chrome, S(24), [sx*1.57, .4, 0]);
-    m.cylinder([sx*1.57, .4, 2.465], up, .02, .07, warn, S(16), xAxis);
-  }
-  xz(m, [[-.78, 1.95], [.78, 1.95], [.78, 2.36], [.62, 2.44], [-.62, 2.44], [-.78, 2.36]], -.80, .80, shell, .04);
-  xz(m, [[-.56, 2.36], [.56, 2.36], [.56, 2.5], [-.56, 2.5]], -.55, .55, grey, .03);
-  for (const sy of [-1, 1]) {
-    slot(m, [0, sy*.80, 2.13], [0, sy, 0], xAxis, .62, .07, status);
-    plate(m, [0, sy*.80, 2.31], [0, sy, 0], xAxis, 1.1, .08, .02, grey, false);
-    louvre(m, [0, sy*.55, 2.415], [0, sy, 0], xAxis, .8, .05, 2, .02);
-  }
-  spindle(m, V, 1, 1.87, .32);
-  sideHousings(m, V);
-  void H;
-}
 
 // ---------------------------------------------------------------- impostors (last LOD, one material)
 // plinth slab + portal block (24 triangles)
 function impostorBox(m, H) { m.box([0,0,-.8*H], [2*H, 1.5*H, .4*H], shell); m.box([0,0,.2*H], [2*H, .8*H, 1.6*H], shell); }
 function impostorRing(m, V, k) {
-  const r = V.rings[k], F = V.FR[k], ro = r.R + r.w/2 + r.tw, ri = r.R - r.w/2, da = r.d/2;
-  m.profile([0,0,0], F.n, [[-da,ri],[-da,ro]], shell, 8, 0, tau, F.a);
-  m.profile([0,0,0], F.n, [[da,ro],[da,ri]], shell, 8, 0, tau, F.a);
+  const r = V.rings[k], F = V.FR[k], C = mul(F.n, r.z ?? 0), ro = r.R + r.w/2 + r.tw, ri = r.R - r.w/2, da = r.d/2;
+  m.profile(C, F.n, [[-da,ri],[-da,ro]], shell, 8, 0, tau, F.ref ?? F.a);
+  m.profile(C, F.n, [[da,ro],[da,ri]], shell, 8, 0, tau, F.ref ?? F.a);
 }
 
 // ================================================================ writers
@@ -823,20 +727,20 @@ function samples(faces, step) {
 }
 const axial = (p, a) => { const t = dot(p, a); return [t, Math.hypot(...sub(p, mul(a, t)))]; };
 // Solid of revolution of a part about its axis: per axial bin, the radius intervals its surface occupies.
-function revolve(points, a, bin) {
+function revolve(points, a, bin, merge) {
   const m = new Map();
   for (const p of points) { const [t, r] = axial(p, a), k = Math.floor(t/bin); (m.get(k) ?? m.set(k, []).get(k)).push([t, r]); }
   for (const [k, tr] of m) {
     const rs = tr.map(x => x[1]).sort((x, y) => x - y), ts = tr.map(x => x[0]);
     const iv = []; let lo = rs[0], hi = rs[0];
-    for (const r of rs.slice(1)) { if (r - hi > .02) { iv.push([lo, hi]); lo = r; } hi = r; }
+    for (const r of rs.slice(1)) { if (r - hi > merge) { iv.push([lo, hi]); lo = r; } hi = r; }
     iv.push([lo, hi]);
     m.set(k, {tlo: ts.reduce((x, y) => Math.min(x, y)), thi: ts.reduce((x, y) => Math.max(x, y)), iv});
   }
   return m;
 }
-function clearance(staticPts, moving, a, descendants, label, minGap) {
-  const bin = .01, prof = revolve(moving, a, bin);
+function clearance(staticPts, moving, a, descendants, label, minGap, bin = .01, merge = .02) {
+  const prof = revolve(moving, a, bin, merge);
   const shells = descendants.map(d => { const ds = d.map(p => Math.hypot(...p)); return [ds.reduce((x, y) => Math.min(x, y)), ds.reduce((x, y) => Math.max(x, y))]; });
   let worst = Infinity, at = null;
   for (const q of staticPts) {
@@ -860,13 +764,14 @@ const fold = {
 };
 const remap = (faces, q) => fold[q] ? faces.map(f => ({...f, material: fold[q][f.material] ?? f.material})) : faces;
 const subpart = faces => faces.map(f => ({...f, material: f.material + '_Subpart'}));
-const manifest = {};
+const ONLY = process.argv[2], manifest = ONLY ? read(path.join(__dirname, 'generator-models.json')) : {};      // one variant name: rebuild only that one
 fs.mkdirSync(ROOT, {recursive: true});
 folderMeta(ROOT, uuid5('SubspaceDrive.folder.Generator.Models'));
 
 for (const [variant, V] of Object.entries(VARIANTS)) {
-  const Nm = variant === 'Standard' ? 'SubspaceFieldGenerator' : 'SubspaceFieldGeneratorCapital';
-  const dir = path.join(ROOT, variant), H = V.H;
+  if (ONLY && ONLY !== variant) continue;
+  const Nm = 'SubspaceFieldGenerator' + (variant === 'Standard' ? '' : variant);
+  const dir = path.join(ROOT, variant), H = V.H, E = V.E ?? [H, H, H], LV = V.levels ?? LODS, S2 = E.map(v => 2*v);
   fs.mkdirSync(dir, {recursive: true});
   for (const f of fs.readdirSync(dir)) fs.rmSync(path.join(dir, f));
   folderMeta(dir, uuid5(`SubspaceDrive.folder.Generator.Models.${variant}`));
@@ -876,25 +781,26 @@ for (const [variant, V] of Object.entries(VARIANTS)) {
   if (src) V.zc = src.zc;
   // Blender game mesh: per material a flat list of triangle corners (position 3, normal 3, uv 2); Terminal faces form the terminal section,
   // and so do the faces of the terminal access cover (Phase 7A-2: src.terminal, its box in block space, replaces the old screen)
-  const tb = src && src.terminal, inBox = p => tb && p.every((v, k) => v >= tb[0][k] - 1e-4 && v <= tb[1][k] + 1e-4);
+  const tbs = src && src.terminal ? (Array.isArray(src.terminal[0][0]) ? src.terminal : [src.terminal]) : [], inBox = p => tbs.some(tb => p.every((v, k) => v >= tb[0][k] - 1e-4 && v <= tb[1][k] + 1e-4));
   const imported = group => Object.entries(group || {}).flatMap(([material, a]) => {
     const faces = [];
     for (let i = 0; i < a.length; i += 24) {
       const c = [0, 8, 16].map(o => a.slice(i + o, i + o + 8));
       faces.push({points: c.map(v => v.slice(0, 3)), normals: c.map(v => v.slice(3, 6)), uv: c.map(v => v.slice(6, 8)), material,
-                  stage: material === terminal || c.every(v => inBox(v.slice(0, 3))) ? 3 : 0});
+                  stage: material === terminal || (tbs.length && c.every(v => inBox(v.slice(0, 3)))) ? 3 : 0});
     }
     return faces;
   });
-  for (const q of LODS) {
+  for (const q of LV) {
     Q = q;
     const base = mesh();
     let rings;
     if (src && q < 4) {
       base.faces.push(...imported(src.lods[q].base));
+      if (V.tube) tube(base, V.tube, q ? 36 : 40);
       rings = V.rings.map((_, k) => imported(src.lods[q]['ring' + (k + 1)]));
     } else {
-      if (q < 4) { V.frame(base, V); buildCore(base, V); } else impostorBox(base, H);   // frame() also sets V.bearing, which ring 1 uses
+      if (q < 4) { V.frame(base, V); buildCore(base, V); } else if (V.E) impostorCartridge(base); else impostorBox(base, H);   // frame() also sets V.bearing, which ring 1 uses
       rings = V.rings.map((_, k) => { const m = mesh(); if (q < 4) buildRing(m, V, k); else impostorRing(m, V, k); return m.faces; });
     }
     built[q] = {base: remap(base.faces, q), rings: rings.map(f => remap(f, q))};
@@ -906,24 +812,30 @@ for (const [variant, V] of Object.entries(VARIANTS)) {
   const shift = (faces, dz) => faces.map(f => ({...f, points: f.points.map(p => [p[0], p[1], p[2] + dz])}));
   const all = [...B.base, ...B.rings.flatMap(f => shift(f, V.zc))];
   assert(all.every(f => f.points.every(p => p.every(Number.isFinite))), 'finite geometry');
-  const extent = all.reduce((m, f) => f.points.reduce((n, p) => Math.max(n, ...p.map(Math.abs)), m), 0);
-  const out = all.find(f => f.points.some(p => p.some(v => Math.abs(v) > H + 1e-6)));
-  assert(extent <= H + 1e-6, `${variant} leaves its ${2*H} m cell: ${extent} (${out?.material} at ${out?.points[0].map(v => v.toFixed(3))})`);
-  const step = .012*V.s, gap = .01*V.s;
-  const pts = [samples(shift(B.base, -V.zc), step), ...B.rings.map(f => samples(f, step))];
+  const extent = [0, 1, 2].map(k => all.reduce((m, f) => f.points.reduce((n, p) => Math.max(n, Math.abs(p[k])), m), 0));
+  // screw faces and labels lie up to .6 mm above their plate (kit_parts.py LIFT), also on a contact face
+  const out = all.find(f => f.points.some(p => p.some((v, k) => Math.abs(v) > E[k] + 6.1e-4)));
+  assert(!out, `${variant} leaves its ${S2.join(' x ')} m cell: ${extent} (${out?.material} at ${out?.points[0].map(v => v.toFixed(3))})`);
+  const W = V.sweep ?? {}, step = W.step ?? .012*V.s, gap = V.gap ?? .01*V.s;
+  const pts = [samples(shift(B.base.filter(f => f.material !== glass), -V.zc), step), ...B.rings.map(f => samples(f, step))];
   const gaps = [];
   for (let k = 0; k < V.rings.length; k++) {
-    const parent = k === 0 ? pts[0] : pts[k];
-    gaps.push(clearance(parent, pts[k+1], V.FR[k].a, pts.slice(k+2), `${variant} ring ${k+1} vs ${k ? 'ring ' + k : 'frame and core'}`, gap));
+    const parent = k === 0 || V.siblings ? pts[0] : pts[k];
+    gaps.push(clearance(parent, pts[k+1], V.FR[k].a, V.siblings ? [] : pts.slice(k+2), `${variant} ring ${k+1} vs ${k && !V.siblings ? 'ring ' + k : 'frame and core'}`, gap, W.bin, W.merge));
+  }
+  if (V.tube) {      // the tube shares the rotors' axis, so a point keeps its distance to the glass through the whole turn: the smallest one holds for every angle
+    const T = V.tube, d = pts.slice(1).map(ps => ps.reduce((m, [x, y, z]) => { const r = Math.hypot(x, y); return Math.min(m, Math.hypot(Math.max(Math.abs(z) - T.h, 0), Math.max(r - T.ro, T.ri - r, 0))); }, 9));
+    d.forEach((v, k) => assert(v >= T.clear - 1e-4, `${variant} rotor ${k+1} comes within ${v.toFixed(4)} m of the glass`)); console.log(variant, 'rotor to glass, every angle:', d.map(v => (v*1000).toFixed(1) + ' mm').join(' / '));
+    const z = pts.slice(1).map(ps => ps.reduce((m, p) => Math.min(m, Math.abs(p[2])), 9)); assert(z.every(v => v > .1), 'the two rotors stay on their own side of the core');
   }
   // ---- base model (frame + core), terminal section
   const terminalGroup = (faces, q) => [{name: Nm + '_Base', faces: faces.filter(f => f.stage !== 3)},
                                        {name: Nm + '_Terminal', section: q < 2 ? 'TerminalRight' : undefined, faces: faces.filter(f => f.stage === 3)}];
-  const baseLods = writeLods(dir, Nm, `${Nm}.Base`, LODS.map(q => terminalGroup(built[q].base, q)), true);
+  const baseLods = writeLods(dir, Nm, `${Nm}.Base`, LV.map(q => terminalGroup(built[q].base, q)), true);
   const collisionBase = path.join(dir, `${Nm}_collision.gltf`), t = .02*V.s;
-  boxGltf(collisionBase, [['Block', [0,0,0], [2*H, 2*H, 2*H]],
-    ...[[0,'x'],[1,'y'],[2,'z']].flatMap(([i, axis]) => [-1, 1].map(sg => {
-      const c = [0,0,0], size = [2*H, 2*H, 2*H]; c[i] = sg*(H - t/2); size[i] = t;
+  boxGltf(collisionBase, [['Block', [0,0,0], S2],
+    ...[[0,'x'],[1,'y'],[2,'z']].filter(([, axis]) => !V.faces || V.faces.includes(axis)).flatMap(([i, axis]) => [-1, 1].map(sg => {
+      const c = [0,0,0], size = [...S2]; c[i] = sg*(E[i] - t/2); size[i] = t;
       return [`mountpoints_${sg < 0 ? 'n' : 'p'}${axis}`, c, size];
     }))]);
   const collisionBaseId = uuid5(`Model.${Nm}.collision`);
@@ -932,16 +844,17 @@ for (const [variant, V] of Object.entries(VARIANTS)) {
   modelAsset(path.join(dir, `${Nm}.model`), baseId, baseLods,
     {AssetReference: '{G}' + collisionBaseId, GroupsByFracture: [], GeneratePreciseCollider: true}, true);
   // ---- fractured (whole block, rings baked with _Subpart materials, two halves)
-  const fracturedLods = writeLods(dir, `${Nm}_Fractured`, `${Nm}.Fractured`, LODS.map(q => {
-    if (q === 4) return [false, true].map((right, i) => { const m = mesh(); Q = 4; m.box([(right ? 1 : -1)*H/2, 0, 0], [H, 2*H, 2*H], shell); return {name: `Fracture_0${i+1}`, group: `Fracture_0${i+1}`, faces: m.faces, fracture: true}; });
+  const fracturedLods = writeLods(dir, `${Nm}_Fractured`, `${Nm}.Fractured`, LV.map(q => {
+    if (q === 4) return [false, true].map((right, i) => { const m = mesh(); Q = 4; m.box([(right ? 1 : -1)*E[0]/2, 0, 0], [E[0], S2[1], S2[2]], shell); return {name: `Fracture_0${i+1}`, group: `Fracture_0${i+1}`, faces: m.faces, fracture: true}; });
     // the debris carries the rings one detail level coarser (budget: base and rings together in one model)
-    const whole = [...built[q].base, ...built[[0, 2, 3, 3][q]].rings.flatMap(f => subpart(shift(f, V.zc)))];
+    // the glass is not part of it: it shatters
+    const whole = [...built[q].base.filter(f => f.material !== glass), ...built[(V.debris ?? [0, 2, 3, 3])[q]].rings.flatMap(f => subpart(shift(f, V.zc)))];
     return [false, true].flatMap((right, i) => { const h = half(whole, right), g = `Fracture_0${i+1}`;
       return [{name: g, group: g, faces: h.filter(f => f.stage !== 3), fracture: true},
               {name: g + '_T', group: g, section: q < 2 && right ? 'TerminalRight' : undefined, faces: h.filter(f => f.stage === 3), fracture: true}]; });
   }), true);
   const collisionFr = path.join(dir, `${Nm}_Fractured_collision.gltf`), collisionFrId = uuid5(`Model.${Nm}.Fractured.collision`);
-  boxGltf(collisionFr, [['Fracture_01', [-H/2, 0, 0], [H, 2*H, 2*H]], ['Fracture_02', [H/2, 0, 0], [H, 2*H, 2*H]]]);
+  boxGltf(collisionFr, [['Fracture_01', [-E[0]/2, 0, 0], [E[0], S2[1], S2[2]]], ['Fracture_02', [E[0]/2, 0, 0], [E[0], S2[1], S2[2]]]]);
   meta(collisionFr, collisionFrId);
   const fracCollision = {AssetReference: '{G}' + collisionFrId, GroupsByFracture: ['Fracture_01', 'Fracture_02'].map(g => ({FractureId: g, ModelGroups: [g]})), GeneratePreciseCollider: true};
   const fracturedId = uuid5(`Model.${Nm}.Fractured.model`);
@@ -971,7 +884,7 @@ for (const [variant, V] of Object.entries(VARIANTS)) {
     // (past 25/74 of the way from the 0.5 m to the 2.5 m size row), 5 above. A flat ring is small; ring 3's gimbal cage is a cube.
     const pts = built[0].rings[k].flatMap(f => f.points), ext = [0, 1, 2].map(i => Math.max(...pts.map(p => p[i])) - Math.min(...pts.map(p => p[i])));
     const boxSurface = 2 * (ext[0] * ext[1] + ext[1] * ext[2] + ext[2] * ext[0]);
-    const levels = boxSurface < 13.7 ? [0, 2, 3, 4] : LODS;
+    const levels = V.levels ?? (boxSurface < 13.7 ? [0, 2, 3, 4] : LODS);
     const lods = writeLods(dir, `${Nm}_Ring${k+1}`, `${Nm}.Ring${k+1}`, levels.map(q => [{name: `${Nm}_Ring${k+1}`, faces: built[q].rings[k]}]), true);
     const id = uuid5(`Model.${Nm}.Ring${k+1}.model`);
     modelAsset(path.join(dir, `${Nm}_Ring${k+1}.model`), id, lods, {AssetReference: null, GroupsByFracture: []}, false);
@@ -989,11 +902,12 @@ for (const [variant, V] of Object.entries(VARIANTS)) {
   const terminalFace = built[0].base.filter(f => f.stage === 3 && f.material === terminal).flatMap(f => f.points);
   const tc = [0, 1, 2].map(i => (terminalFace.reduce((m, p) => Math.max(m, p[i]), -9) + terminalFace.reduce((m, p) => Math.min(m, p[i]), 9))/2);
   manifest[variant] = {
-    name: Nm, sizeMetres: 2*H, cells: Math.round(2*H/.25),
+    name: Nm, sizeMetres: 2*H, cells: V.E ? S2.reduce((a, v) => a*Math.round(v/.25), 1) : Math.round(2*H/.25),
     models: {base: baseId, fractured: fracturedId, damaged: damagedId, rings: ringIds.map(r => r.id)},
     ringAxes: V.FR.map(f => toGame(f.a)),
     pivot: toGame([0, 0, V.zc]).map(v => +(v + .125).toFixed(4)),
     terminal: toGame(tc).map(v => +(v + .125).toFixed(3)),
+    ...(V.E && {size: S2, terminals: tbs.map(([a, b]) => toGame([b[0], (a[1] + b[1])/2, (a[2] + b[2])/2]).map(v => +(v + .125).toFixed(3))), siblings: true}),
     fracturedParts, hideWhenActive: fracturedParts.filter(p => p.endsWith('_Subpart')),
     triangles: {base: baseLods.map(l => l.triangles), fractured: fracturedLods.map(l => l.triangles), rings: ringIds.map(r => r.tris)},
     materials: {base: baseLods.map(l => l.materials.length), fractured: fracturedLods.map(l => l.materials.length), rings: ringIds.map(r => r.materials)},

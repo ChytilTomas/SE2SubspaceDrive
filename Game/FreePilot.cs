@@ -171,11 +171,10 @@ internal static class FreePilot
             if (c == pilot || !Alive(c)) continue;
             // IsNPC(Entity) follows the top-level parent. A seat's owner need not
             // be the character's owner. Use the character's own identity here.
-            var owner = c.TryGet<OwnershipComponent>()?.Owner;
-            bool player = owner is { } id && identities?.IsPlayerIdentity(id) == true;
-            bool npc = owner is { } who && identities?.IsNPC(who) == true;
-            // The game's mission triggers also identify scripted NPCs this way.
-            if (FreePilotCheck.BlocksC7(player, npc, c.TryGet<BehaviorTreeComponent>() != null))
+            bool npc = c.TryGet<OwnershipComponent>()?.Owner is { } owner && identities?.IsNPC(owner) == true;
+            // The game's mission triggers also identify scripted NPCs this way. It counts whoever owns the character: one
+            // spawned without an owner is given to the default player (OwnershipComponent.Init).
+            if (FreePilotCheck.BlocksC7(npc, c.TryGet<BehaviorTreeComponent>() != null))
                 count++;
         }
         return count;

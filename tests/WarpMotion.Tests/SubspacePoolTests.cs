@@ -17,6 +17,16 @@ public class SubspacePoolTests
     }
 
     [Fact]
+    public void AllThreeSizesFormOnePool()
+    {
+        PoolCell[] cells = [C("1.5", 500, 500, .8), C("2.5", 400), C("5", 90, 30000, 40)];
+        Assert.Equal((990, 36500, 50.8), SubspacePool.Totals(cells));
+        var (paid, shortfall) = SubspacePool.Debit(cells, 950);
+        Assert.Equal([500.0, 400.0, 50.0], paid);
+        Assert.Equal(0, shortfall);
+    }
+
+    [Fact]
     public void HighestChargeFirstWithIdTieBreak()
     {
         Assert.Equal([1, 0, 2], SubspacePool.Order([C("b", 100), C("a", 500), C("c", 50)]));

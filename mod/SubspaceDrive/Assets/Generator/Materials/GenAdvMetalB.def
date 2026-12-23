@@ -1,0 +1,17 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Render.Materials.Templates.PBRMaterialDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "069fd6a4-28c9-5003-a9ef-824c41aa9316",
+    "DefaultState": "28b46a4e-18ee-459f-a3b1-f268e7a20801",
+    "PinTextures": false,
+    "CustomTexelDensity": 510,
+    "ColorMetalTexture": "{G}9f08cb61-0f7c-59fd-a5bf-d7f495d7e68c",
+    "NormalRoughnessTexture": "{G}9c5f7738-d34e-5c37-903a-cb513f701d68",
+    "ExtensionsTexture": "{G}226d7c9b-f3ee-5bd2-8995-020914a816d3",
+    "EmissivityMultiplier": 0
+  }
+}

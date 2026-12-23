@@ -11,6 +11,10 @@
         "MaterialReference": "404c7db8-16e4-5a75-a8c8-1339e02ffe7f"
       },
       {
+        "MaterialName": "GenCopperWound",
+        "MaterialReference": "cfc27bc3-07c6-5e67-8f5a-67327fe99e09"
+      },
+      {
         "MaterialName": "SubspaceRing1",
         "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
       },
@@ -25,6 +29,7 @@
         "AssetReference": "{G}874711a8-72b6-5d08-8b37-bac150ca64ae",
         "UsedMaterials": [
           "GenStdMetal",
+          "GenCopperWound",
           "SubspaceRing1"
         ],
         "Transformations": {
@@ -45,6 +50,7 @@
         "AssetReference": "{G}1a386bb0-e72b-5f2f-8b35-aff8d69b2e21",
         "UsedMaterials": [
           "GenStdMetal",
+          "GenCopperWound",
           "SubspaceRing1"
         ],
         "Transformations": {

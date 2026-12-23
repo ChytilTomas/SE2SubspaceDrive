@@ -1,5 +1,5 @@
-# Static PNG renders of the game-ready Standard or Capital (--variant Capital) generator, from the exact files the SDK exports (Blender 5.x, headless):
-#   blender -b --factory-startup --python tools/blender/render_game.py -- [--variant Capital | --pair] [--out planning/previews/iterations/work] [--views concept,front,...] [--prefix name-] [--quick]
+# Static PNG renders of the game-ready Standard or Capital (--variant Advanced) generator, from the exact files the SDK exports (Blender 5.x, headless):
+#   blender -b --factory-startup --python tools/blender/render_game.py -- [--variant Advanced | --pair] [--out planning/previews/iterations/work] [--views concept,front,...] [--prefix name-] [--quick]
 # Views: front, rear, left, right, top, bottom (orthographic), front-34 (= concept), rear-34, pair, pair-rear, cu-* close-ups. Output is opaque
 # on a (30, 30, 36) studio backdrop.
 # --pair: both generators side by side on one deck (views pair, pair-rear).
@@ -17,12 +17,13 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, opt('--out', 'planning/previews/iterations/work'))    # final previews: final_previews.sh
 QUICK = '--quick' in ARGV
 PAIR = '--pair' in ARGV
-VARIANT = opt('--variant', 'Standard'); CAP = VARIANT == 'Capital' or PAIR
-S = 2.0 if CAP else 1.0                 # scene scale: lights, camera and floor follow the block size (2.5 / 5 m)
-GEN = os.path.join(ROOT, 'mod', 'SubspaceDrive', 'Assets', 'Generator')
+VARIANT = opt('--variant', 'Standard'); CAP = VARIANT != 'Standard' or PAIR
+COMPACT = VARIANT == 'Compact'
+S = .5 if COMPACT else 2.0 if CAP else 1.0                 # scene scale: lights, camera and floor follow the block size (2.5 / 5 m)
+GEN = os.path.join(ROOT, opt('--gen', 'mod/SubspaceDrive/Assets/Generator'))      # --gen bin/texhd/before: the assets before the texture review
 MANS = json.load(open(os.path.join(ROOT, 'mod', 'generator-models.json')))
 # loaded generators: variant -> offset (author space); the pair stands on the Capital's deck level
-PLACED = {'Standard': Vector((-2.6, 0, -1.25)), 'Capital': Vector((1.4, 0, 0))} if PAIR else {VARIANT: Vector((0, 0, 0))}
+PLACED = {'Standard': Vector((-2.6, 0, -1.25)), 'Advanced': Vector((1.4, 0, 0))} if PAIR else {VARIANT: Vector((0, 0, 0))}
 PREFIX = opt('--prefix') or ('pair-game-' if PAIR else 'cap-game-' if CAP else 'std-game-')
 zc_of = lambda v: -(MANS[v]['pivot'][2] - .125)          # pivot height, game -> author: z = -z_game
 WORKING = '--dormant' not in ARGV
@@ -60,7 +61,8 @@ def material(name, var):
     def img(file, colour):
         n = N('ShaderNodeTexImage'); n.image = bpy.data.images.load(os.path.join(TEX, file), check_existing=True)
         n.image.colorspace_settings.name = 'sRGB' if colour else 'Non-Color'; return n
-    metal = re.fullmatch(r'Gen(Std|Cap)Metal[A-Z]?', name)
+    metal = re.fullmatch(r'Gen(Std|Cap|Adv|Cmp)Metal[A-Z]?|Gen(Copper(Wound|Bar)|Paint|Gunmetal|Steel)', name); plate = name in ('GenPaint', 'GenGunmetal', 'GenSteel')
+    if plate or name.startswith('GenCopper'): TEX = os.path.join(GEN, 'Textures', 'Shared')
     if metal and '--clay' in ARGV:     # neutral grey: no albedo/metal; --clay-detail keeps the baked normal and AO
         bs.inputs['Base Color'].default_value = (.32, .32, .33, 1); bs.inputs['Roughness'].default_value = .55
         if '--clay-detail' in ARGV:
@@ -68,11 +70,13 @@ def material(name, var):
             mul = N('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = .75
             mul.inputs[6].default_value = (.32, .32, .33, 1); L(ao.outputs[0], mul.inputs[7]); L(mul.outputs[2], bs.inputs['Base Color'])
             nmap = N('ShaderNodeNormalMap'); L(nm.outputs[0], nmap.inputs['Color']); L(nmap.outputs[0], bs.inputs['Normal'])
+    elif plate:      # tiling plate materials: colour and roughness only
+        L(img(name + '_albedo.png', True).outputs[0], bs.inputs['Base Color']); L(img(name + '_roughness.png', False).outputs[0], bs.inputs['Roughness']); bs.inputs['Metallic'].default_value = 0 if name == 'GenPaint' else 1
     elif metal:
-        a, mt, r, nm, ao = (img(f'{name}_{k}.png', k == 'albedo') for k in ('albedo', 'metal', 'roughness', 'normal', 'ao'))
+        a, mt, r, nm, ao = (img(f'{name}_{k}.png', k == 'albedo') if k != 'metal' or 'Copper' not in name else None for k in ('albedo', 'metal', 'roughness', 'normal', 'ao'))
         mul = N('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = .75
         L(a.outputs[0], mul.inputs[6]); L(ao.outputs[0], mul.inputs[7]); L(mul.outputs[2], bs.inputs['Base Color'])
-        L(mt.outputs[0], bs.inputs['Metallic']); L(r.outputs[0], bs.inputs['Roughness'])
+        L(mt.outputs[0], bs.inputs['Metallic']) if mt else setattr(bs.inputs['Metallic'], 'default_value', 1); L(r.outputs[0], bs.inputs['Roughness'])
         nmap = N('ShaderNodeNormalMap'); L(nm.outputs[0], nmap.inputs['Color']); L(nmap.outputs[0], bs.inputs['Normal'])
     elif name in ('SubspaceStdCore', 'SubspaceCapCore'):
         # SE2 PBREmissive: colour = lerp(albedo, EmissiveColor, 1 - 1/(E+1)), E = emissive * multiplier (lit 12, dormant 1.2)
@@ -93,6 +97,10 @@ def material(name, var):
         if WORKING:
             col = (95, 60, 255) if cap and name != 'SubspaceRing2' else (60, 200, 255)
             bs.inputs['Emission Color'].default_value = (*[(c / 255) ** 2.2 for c in col], 1); bs.inputs['Emission Strength'].default_value = 14
+    elif name == 'SubspaceGlass':       # the 1.5 m generator's chamber: faint cyan coating and its reflections (stands in for PBRTransparent)
+        nt.nodes.remove(bs); tr_ = N('ShaderNodeBsdfTransparent'); gl_ = N('ShaderNodeBsdfGlossy'); fr = N('ShaderNodeFresnel'); mx = N('ShaderNodeMixShader')
+        tr_.inputs[0].default_value = (.90, .97, .98, 1); gl_.inputs[0].default_value = (.60, .92, 1, 1); gl_.inputs[1].default_value = .07; fr.inputs[0].default_value = 1.35
+        L(fr.outputs[0], mx.inputs[0]); L(tr_.outputs[0], mx.inputs[1]); L(gl_.outputs[0], mx.inputs[2]); L(mx.outputs[0], out.inputs[0])
     elif name == 'Terminal':
         bs.inputs['Base Color'].default_value = (.01, .02, .03, 1); bs.inputs['Roughness'].default_value = .15
         bs.inputs['Emission Color'].default_value = (.05, .25, .45, 1); bs.inputs['Emission Strength'].default_value = 1.5
@@ -131,17 +139,19 @@ for var, off in PLACED.items():
 import bmesh
 from mathutils import Matrix
 def pose(a, b, c=0):
-    """Animation pose about the pivot: ring 1 a degrees about Z (its axis), ring 2 b degrees about ring 1's X, ring 3 (Capital)
-    c degrees about ring 2's Z."""
-    r1 = Matrix.Rotation(math.radians(a), 4, 'Z'); r2 = r1 @ Matrix.Rotation(math.radians(b), 4, 'X'); r3 = r2 @ Matrix.Rotation(math.radians(c), 4, 'Z')
+    if COMPACT: return      # counter-turning rotors, drawn at rest
+    """Animation pose about the pivot: ring 1 a degrees about its axis (Z; Advanced: Y), ring 2 b degrees about ring 1's X,
+    ring 3 (Capital) c degrees about ring 2's Z."""
     for var, off in PLACED.items():
+        ax = [Vector((x, -y, -z)) for x, y, z in MANS[var]['ringAxes']] + [Vector((0, 0, 1))]      # game -> author
+        r1 = Matrix.Rotation(math.radians(a), 4, ax[0]); r2 = r1 @ Matrix.Rotation(math.radians(b), 4, ax[1]); r3 = r2 @ Matrix.Rotation(math.radians(c), 4, ax[2])
         P = Matrix.Translation(off + Vector((0, 0, zc_of(var)))); Pi = P.inverted()
         for ob in sc.objects:
             for k, r in (('ring1', r1), ('ring2', r2), ('ring3', r3)):
                 if ob.name.startswith(f'{var}/{k}'): ob.matrix_world = P @ r @ Pi
 for ob in list(objs):
     me = ob.data
-    em = [i for i, m in enumerate(me.materials) if m.name.split(':')[-1].startswith('Subspace') or m.name.endswith(':Terminal')]
+    em = [i for i, m in enumerate(me.materials) if m.name.split(':')[-1].startswith('Subspace') and not m.name.endswith(':SubspaceGlass') or m.name.endswith(':Terminal')]
     if not em: continue
     dup = ob.copy(); dup.data = me.copy(); sc.collection.objects.link(dup)
     for target, drop_em in ((ob, True), (dup, False)):
@@ -214,6 +224,7 @@ VIEWS = {  # name: azimuth (0 = front, -90 = from -x), elevation, focal length, 
     'pair': (-18, 12, 70, (1600, 900), 14.5), 'pair-rear': (155, 14, 70, (1600, 900), 14.5),
 }
 if PAIR: POSES = {'pair': (20, 12, 30), 'pair-rear': (20, 12, 30)}
+if VARIANT == 'Advanced': POSES = {k: (18, 62, 0) for k in ('concept', 'front', 'rear', 'right', 'rear-34', 'near')}; VIEWS['near'] = (-33, 15, 85, (1400, 1400), 9.6)      # the approved still's camera
 VIEWS['icon'] = (-35, 22, 85, (1000, 1000), 14.0); POSES['icon'] = POSES['concept']   # native icons: 3/4 from front-left, from above
 # close-ups of structural connections (author space, metres): name -> (target, azimuth, elevation, lens, distance)
 CLOSE = {'Capital': {
@@ -231,6 +242,11 @@ CLOSE = {'Capital': {
     'cu-cover': ((1.15, -.1, .04), 72, 6, 70, 2.4), 'cu-rings': ((0, -.6, .04), -20, 6, 70, 3.4),
     'cu-underside': ((0, 0, -1.15), -32, -38, 45, 5.5), 'cu-foot': ((.95, -.95, -1.25), -40, -32, 70, 2.6),
     'cu-head': ((1.2, -.3, .62), 64, 10, 70, 2.6), 'cu-core': ((0, -.1, .04), -8, 4, 70, 2.6)}}
+CLOSE['Compact'] = {'cu-front': ((0, -.45, .56), -16, 12, 70, 1.5), 'cu-corner': ((-.40, -.48, .62), -10, 8, 85, 1.0), 'cu-winding': ((0, -.40, .52), 8, 2, 85, 1.0), 'cu-top': ((.12, -.15, .74), -28, 40, 70, 1.5),
+    'cu-stator': ((0, -.42, .48), -24, 4, 70, 1.6), 'cu-lower': ((0, -.42, -.40), -24, 14, 70, 1.6)}
+CLOSE['Standard'].update({'cu-winding': ((.47, -.28, .92), -14, 8, 85, 1.7), 'cu-label': ((0, -.33, 1.075), -14, 8, 85, .9), 'cu-corner': ((-1.02, -1.02, -1.08), -30, 18, 85, 1.8), 'cu-rotor': ((.1, -.1, .60), -10, 4, 85, 1.9)})
+CLOSE['Advanced'] = {'cu-winding': ((-.55, -1.55, 1.2), -20, 6, 85, 3.0), 'cu-label': ((0, -2.45, -1.80), -14, 8, 85, 2.8), 'cu-corner': ((-2.1, -2.3, -2.0), -28, 16, 85, 3.0), 'cu-rotor': ((.5, 1.0, .8), -8, 4, 85, 5.0)}
+for _v, _t in (('Compact', ((0, -.40, .52), 8, 2)), ('Standard', ((.47, -.28, .92), -14, 8)), ('Advanced', ((-.55, -1.55, 1.2), -20, 6))): CLOSE[_v]['cu-same'] = (*_t, 60, 1.2)      # same lens and distance on all three
 for k, v in CLOSE.get(VARIANT, {}).items(): VIEWS[k] = v
 if '--close' in ARGV and not opt('--views'): ARGV += ['--views', ','.join(CLOSE.get(VARIANT, {}))]
 names = (opt('--views') or ('icon' if ICON else 'pair,pair-rear' if PAIR else 'concept,front,rear,left,right,top,rear-34')).split(',')

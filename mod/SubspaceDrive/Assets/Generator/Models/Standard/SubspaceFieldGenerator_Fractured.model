@@ -7,16 +7,24 @@
   "$Value": {
     "MaterialAssignments": [
       {
-        "MaterialName": "GenStdMetalC",
-        "MaterialReference": "721c3ab4-a9f1-51d5-bab0-f48a648b8630"
-      },
-      {
-        "MaterialName": "GenStdMetalB",
-        "MaterialReference": "dac85d16-e70d-579f-a656-4c41acab3c64"
-      },
-      {
         "MaterialName": "GenStdMetal",
         "MaterialReference": "404c7db8-16e4-5a75-a8c8-1339e02ffe7f"
+      },
+      {
+        "MaterialName": "GenCopperWound",
+        "MaterialReference": "cfc27bc3-07c6-5e67-8f5a-67327fe99e09"
+      },
+      {
+        "MaterialName": "GenGunmetal",
+        "MaterialReference": "71c65404-b941-5ab4-8320-d424f869b88a"
+      },
+      {
+        "MaterialName": "GenPaint",
+        "MaterialReference": "610188ed-e1f0-53e3-8639-5be86f6d979c"
+      },
+      {
+        "MaterialName": "GenSteel",
+        "MaterialReference": "ce6abcef-36b7-5e1d-929f-1471569456cd"
       },
       {
         "MaterialName": "SubspaceStatus",
@@ -25,6 +33,10 @@
       {
         "MaterialName": "GenStdMetal_Subpart",
         "MaterialReference": "404c7db8-16e4-5a75-a8c8-1339e02ffe7f"
+      },
+      {
+        "MaterialName": "GenCopperWound_Subpart",
+        "MaterialReference": "cfc27bc3-07c6-5e67-8f5a-67327fe99e09"
       },
       {
         "MaterialName": "SubspaceRing1_Subpart",
@@ -44,11 +56,14 @@
       {
         "AssetReference": "{G}e6f14c25-d3f0-5219-a67e-cd9593bc9685",
         "UsedMaterials": [
-          "GenStdMetalC",
-          "GenStdMetalB",
           "GenStdMetal",
+          "GenCopperWound",
+          "GenGunmetal",
+          "GenPaint",
+          "GenSteel",
           "SubspaceStatus",
           "GenStdMetal_Subpart",
+          "GenCopperWound_Subpart",
           "SubspaceRing1_Subpart",
           "SubspaceRing2_Subpart"
         ],
@@ -69,11 +84,14 @@
       {
         "AssetReference": "{G}236757a9-290f-59d0-9e3d-78b1c51be48b",
         "UsedMaterials": [
-          "GenStdMetalC",
-          "GenStdMetalB",
           "GenStdMetal",
+          "GenCopperWound",
+          "GenGunmetal",
+          "GenPaint",
+          "GenSteel",
           "SubspaceStatus",
           "GenStdMetal_Subpart",
+          "GenCopperWound_Subpart",
           "SubspaceRing1_Subpart",
           "SubspaceRing2_Subpart"
         ],
@@ -94,9 +112,11 @@
       {
         "AssetReference": "{G}6a71ffb6-5b75-52b4-a81c-90bcd5638137",
         "UsedMaterials": [
-          "GenStdMetalC",
-          "GenStdMetalB",
           "GenStdMetal",
+          "GenCopperWound",
+          "GenGunmetal",
+          "GenPaint",
+          "GenSteel",
           "SubspaceStatus",
           "GenStdMetal_Subpart"
         ],
@@ -117,9 +137,7 @@
       {
         "AssetReference": "{G}25266ef3-b55a-5971-9b67-84cf3a2e4c72",
         "UsedMaterials": [
-          "GenStdMetalC",
           "GenStdMetal",
-          "GenStdMetalB",
           "GenStdMetal_Subpart"
         ],
         "Transformations": {

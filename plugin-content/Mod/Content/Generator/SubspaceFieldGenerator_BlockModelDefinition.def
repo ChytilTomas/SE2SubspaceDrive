@@ -172,6 +172,46 @@
           "PartChanges": {
             "_data": [
               {
+                "Key": "5ed32b31-cf77-5211-b75a-7fdbf8611d85",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b3b20f93-4c43-5fca-80ad-e2f759ce3b30",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "107689f7-b75d-5d2f-8ea9-0f32f554f034",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "f9f4c16e-0428-50cd-9b0f-0908612daf66",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "e4b1d3b5-cb74-5023-ba1a-e996c534e75f",
                 "Value": {
                   "MeshPart": "Fracture_01-GenStdMetal",
@@ -182,29 +222,19 @@
                 }
               },
               {
-                "Key": "79fb2144-e9be-57a0-b0cb-fc384664d6ef",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "9795a440-2e02-572c-af9e-437ba751b883",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalC",
-                  "ShowPart": null,
-                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
                 "Key": "427f4982-84dc-5162-b390-dd4ffba75852",
                 "Value": {
                   "MeshPart": "Fracture_01-GenStdMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "1207c71a-561f-56d3-b519-dc2196ac203c",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenSteel",
                   "ShowPart": null,
                   "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
                   "ResetToSkinMaterial": false,
@@ -242,6 +272,46 @@
                 }
               },
               {
+                "Key": "651c54da-4701-5ebf-ba7b-75595d3ef6c3",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "aa22a307-ada6-59ef-ba4c-12b29d1f0a33",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "0fb8fbd2-2670-5c6c-8cdd-eec177485f95",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "3f69302b-7c4f-5e5b-9b58-feab8b4942a1",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "5186893f-29a8-5b9d-9b32-a3e114a8bfe6",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal",
@@ -252,29 +322,19 @@
                 }
               },
               {
-                "Key": "748252c7-47b6-52e5-9df4-5cc0aee8109a",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "14a5203b-616d-5148-928c-63bbaeaa03fb",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalC",
-                  "ShowPart": null,
-                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
                 "Key": "a5bf2320-51f6-5d26-87e1-96ed337172e7",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b75f568a-830e-5133-bb5c-0189f79ff76c",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenSteel",
                   "ShowPart": null,
                   "SetMaterial": "2a8225c1-df6c-41a7-ad6f-b58a77bdd88d",
                   "ResetToSkinMaterial": false,
@@ -323,29 +383,49 @@
           "PartChanges": {
             "_data": [
               {
+                "Key": "ab7e0c0f-e56c-56e0-be7c-4ddebb76ff16",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "3b0531d4-996a-5683-a1af-5f1c0b6d19e4",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "cbb7926d-b4f5-50ba-b9f5-0af22b539dbf",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "fb6c174b-46ef-5db6-924e-5328d0c27337",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "9fdbcb53-ad7c-5d53-b3ce-0ff4c349c9bf",
                 "Value": {
                   "MeshPart": "Fracture_01-GenStdMetal",
-                  "ShowPart": null,
-                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "e1ec84aa-4ed3-5af4-b242-7b4cee62ccd3",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "2ca13fe2-c3b4-51cc-966e-9bf2f62d7390",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalC",
                   "ShowPart": null,
                   "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
                   "ResetToSkinMaterial": false,
@@ -363,6 +443,56 @@
                 }
               },
               {
+                "Key": "4e85dfdc-0b25-57e1-8514-8db32a564756",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenSteel",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "87bba3d0-cff3-5174-ae5d-d558a91d239e",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b58b70d9-aed4-5832-88cd-50ef9ec166b7",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "af97e0fa-157b-5f5d-ad14-499271c2e97f",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "2a4d45bf-beb0-50b1-8348-d40d4875df85",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "3dd57466-f72e-5b57-9eaa-eb9c8263d5d4",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal",
@@ -373,29 +503,19 @@
                 }
               },
               {
-                "Key": "20cbca75-3d00-5fe5-8c0b-956c051156de",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "0475fd98-bf9e-54eb-9f8b-d20e529627c2",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalC",
-                  "ShowPart": null,
-                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
                 "Key": "0dc2b5a6-1156-5192-a5be-f56b103c9880",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "5b240f2b-f535-57d7-b8a5-d7fe7e72dd83",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenSteel",
                   "ShowPart": null,
                   "SetMaterial": "d5d7f641-9756-4776-abb5-ffd52f2f80a8",
                   "ResetToSkinMaterial": false,
@@ -414,29 +534,49 @@
           "PartChanges": {
             "_data": [
               {
+                "Key": "f6268542-45a2-5641-9f23-b8514a8daecc",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "6fe4ebf3-07c6-5d54-91d1-4cfc290e3be6",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "f3c3721d-70de-5f93-b057-a75d61035a70",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "dcfde59d-6f50-5e88-9a8e-2bfb2042b2fb",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "4733b034-b2cb-59f7-bd64-825d742e26ae",
                 "Value": {
                   "MeshPart": "Fracture_01-GenStdMetal",
-                  "ShowPart": null,
-                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "f8858ee7-4467-57cd-8fad-176fd7d3c04f",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "ab148751-3d80-5ff0-8c9a-648d24e4369b",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalC",
                   "ShowPart": null,
                   "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
                   "ResetToSkinMaterial": false,
@@ -454,6 +594,56 @@
                 }
               },
               {
+                "Key": "97df1f72-9d07-5713-b55c-dba5e63d18e6",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenSteel",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "54f609e0-3fc8-5e55-9c71-42d2ecd1766f",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b9bf503e-d886-5386-a40f-f9d8244e54c2",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "6a6e0cec-8fcd-53c5-9bf2-e1c6241ed5f1",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "34254818-f084-5b9f-b3a3-a601dce81381",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "15a6449b-4572-5089-8f10-2f04646b19f2",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal",
@@ -464,29 +654,19 @@
                 }
               },
               {
-                "Key": "06ef9ae6-afb7-54a7-9565-d6a1cf6f81ac",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "87de344a-2254-5332-a9fc-b32406b28c61",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalC",
-                  "ShowPart": null,
-                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
                 "Key": "251f07d8-b578-51cd-ada1-d149748073d8",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "337b6f92-a3d0-5c79-bf32-b63ae6882296",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenSteel",
                   "ShowPart": null,
                   "SetMaterial": "9f97552e-a56c-4f5a-8c6c-3be96ab453f5",
                   "ResetToSkinMaterial": false,
@@ -505,29 +685,49 @@
           "PartChanges": {
             "_data": [
               {
+                "Key": "14517ca9-5598-5119-a1ae-92811bb7da72",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b069a0bb-d087-51bc-85fc-193894ab521b",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "326a806e-5784-513b-a04a-306facb515f8",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "f2d166c3-5fa6-5d80-8cb6-e8cb605b4ffb",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "4bb48d2f-0f9c-52d1-aa37-fe664b83297c",
                 "Value": {
                   "MeshPart": "Fracture_01-GenStdMetal",
-                  "ShowPart": null,
-                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "4bd72083-1884-597c-b032-d40ebdea3501",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "ac10be53-664f-5400-96d1-d7a8314cee6a",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalC",
                   "ShowPart": null,
                   "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
                   "ResetToSkinMaterial": false,
@@ -545,6 +745,56 @@
                 }
               },
               {
+                "Key": "187d7fc3-4ecd-53c5-82c7-2df013c1514c",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenSteel",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "6fedefbb-70f3-58a2-bd1d-4113ad62a1d6",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "9b5434ff-f9c1-53d3-b990-e9eb776fca22",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b10d85b3-a06c-575e-8b7b-468b285384bf",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "3c1b6afd-5405-5632-8841-c513cbc49918",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "ce98431f-202b-5122-90f8-b233f373110d",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal",
@@ -555,29 +805,19 @@
                 }
               },
               {
-                "Key": "bb17c1f2-6aa5-5c67-92ad-a76546717c0b",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "7c2134cd-0a08-5d50-b82b-77cabb774b75",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalC",
-                  "ShowPart": null,
-                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
                 "Key": "da2bee58-2b3e-52a2-ba0f-8c3d1e84f9aa",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b7b5c2b6-e32f-54dd-b4a3-d556e8b42bf7",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenSteel",
                   "ShowPart": null,
                   "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
                   "ResetToSkinMaterial": false,
@@ -596,29 +836,49 @@
           "PartChanges": {
             "_data": [
               {
+                "Key": "01f423f4-ab30-5bc1-bde1-3a4ac68e1a1e",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "bcd7c87c-af1e-5529-8520-fdb9cc4925ce",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "8af69196-1a74-512c-ab32-94f847699d67",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "2b2419c2-2a3e-5fe7-8eb5-5b99c51ad789",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "da7fa4d8-362e-5e28-b480-e0ea4ca60c77",
                 "Value": {
                   "MeshPart": "Fracture_01-GenStdMetal",
-                  "ShowPart": null,
-                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "9c7be0a5-e9aa-562d-af0d-6cb8bba2270c",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "67c9b082-5e20-5357-9d45-c290fd1a71b3",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalC",
                   "ShowPart": null,
                   "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
                   "ResetToSkinMaterial": false,
@@ -636,6 +896,56 @@
                 }
               },
               {
+                "Key": "6c205cd8-ec55-5f13-8668-2a5ec58cb623",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenSteel",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "313001f4-2036-5222-ad40-3d4fa978e25a",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "87d478e5-dce8-5861-9cf0-8c7a533ea782",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "99c4ebae-f37d-52c9-81b1-ace7a2a71b5f",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "2d93a671-9b34-552e-83f9-4e5a22677fac",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "5aecae4e-f545-5bb4-9a19-49da57e74798",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal",
@@ -646,29 +956,19 @@
                 }
               },
               {
-                "Key": "d9144aca-c91c-5e4f-bb32-cd182f8da8e4",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "89de6cbb-45c9-59b1-9ddc-c467f7a204e8",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalC",
-                  "ShowPart": null,
-                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
                 "Key": "2c37ff53-187b-5a40-be32-b19410e52a5f",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7e923eee-2618-5d36-962d-067cc7d17c2a",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenSteel",
                   "ShowPart": null,
                   "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
                   "ResetToSkinMaterial": false,
@@ -687,29 +987,49 @@
           "PartChanges": {
             "_data": [
               {
+                "Key": "51a92175-1776-5de6-b564-82ca6126d2d4",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "ce6bd152-98c7-5d6d-9f7d-715050811eb3",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "35a78afe-6165-5c98-b0e4-9659f0961fe5",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b715df28-c399-5be6-9197-23dd779bf878",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "668eab36-5d68-5aef-a76c-1a90379b08d2",
                 "Value": {
                   "MeshPart": "Fracture_01-GenStdMetal",
-                  "ShowPart": null,
-                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "fba03e0b-39ed-549f-b4a4-554cb2bc8ef0",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "8b10399b-5d38-5e47-86e8-dd700f16e7b6",
-                "Value": {
-                  "MeshPart": "Fracture_01-GenStdMetalC",
                   "ShowPart": null,
                   "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
                   "ResetToSkinMaterial": false,
@@ -727,6 +1047,56 @@
                 }
               },
               {
+                "Key": "4cd72aec-a905-5494-9f4e-812c2f6d63e0",
+                "Value": {
+                  "MeshPart": "Fracture_01-GenSteel",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "fe17afc7-14b4-5e74-88bd-19aad6e08b15",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7a08de50-259e-5ffa-81c8-45cb0e8e78ca",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenCopperWound_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "29aabd36-1727-590e-a2a3-eaa0f0156996",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenGunmetal",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "4b7f2658-a8d0-55cf-91fc-077e71930200",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenPaint",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
                 "Key": "8cc516dd-23de-5684-8baf-f62695656b58",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal",
@@ -737,29 +1107,19 @@
                 }
               },
               {
-                "Key": "e1faf0f7-15ce-5737-9cde-57741ce27eb1",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalB",
-                  "ShowPart": null,
-                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
-                "Key": "98582e7c-8cc3-58a9-b962-4fd61d52d893",
-                "Value": {
-                  "MeshPart": "Fracture_02-GenStdMetalC",
-                  "ShowPart": null,
-                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
-                  "ResetToSkinMaterial": false,
-                  "ApplyOnlyWhenDamaged": false
-                }
-              },
-              {
                 "Key": "a5509a55-b257-5d7d-b5e0-c88ee71950d6",
                 "Value": {
                   "MeshPart": "Fracture_02-GenStdMetal_Subpart",
+                  "ShowPart": null,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "4c470651-ffff-51e9-9940-64cd64e8e336",
+                "Value": {
+                  "MeshPart": "Fracture_02-GenSteel",
                   "ShowPart": null,
                   "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
                   "ResetToSkinMaterial": false,

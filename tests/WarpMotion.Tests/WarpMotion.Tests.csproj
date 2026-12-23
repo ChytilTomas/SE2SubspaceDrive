@@ -15,6 +15,7 @@
     <Compile Include="..\..\Undertow.cs" Link="Undertow.cs" />
     <Compile Include="..\..\Notices.cs" Link="Notices.cs" />
     <Compile Include="..\..\GeneratorAudioModel.cs" Link="GeneratorAudioModel.cs" />
+    <Compile Include="..\..\SingularityModel.cs" Link="SingularityModel.cs" />
     <Compile Include="..\..\SubspaceBudget.cs" Link="SubspaceBudget.cs" />
     <Compile Include="..\..\SubspaceHudModel.cs" Link="SubspaceHudModel.cs" />
     <Compile Include="..\..\SubspacePool.cs" Link="SubspacePool.cs" />
@@ -34,6 +35,8 @@
     <Compile Include="..\..\ArticulationModel.cs" Link="ArticulationModel.cs" />
     <Compile Include="..\..\MechanicalTest.cs" Link="MechanicalTest.cs" />
     <Compile Include="..\..\PassengerModel.cs" Link="PassengerModel.cs" />
+    <Compile Include="..\..\WarpKeyGate.cs" Link="WarpKeyGate.cs" />
+    <Compile Include="..\..\GeneratorBlastModel.cs" Link="GeneratorBlastModel.cs" />
     <Compile Include="..\..\Game\DiagLog.cs" Link="DiagLog.cs" />
     <Compile Include="..\..\SE2Core\Log.cs" Link="Log.cs" />
   </ItemGroup>

@@ -12,9 +12,9 @@
       "Y": 0,
       "Z": 0
     },
-    "AngularSpeed": 220,
-    "AngularSpeedup": 120,
-    "AngularSlowdown": 80,
+    "AngularSpeed": 90,
+    "AngularSpeedup": 14,
+    "AngularSlowdown": 10,
     "VariableAngularInterpolatedSpeed": null
   }
 }

@@ -1,0 +1,13 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Render.BlockMaterialSwapperDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "814854e7-2733-55ef-a63b-728f6b4024b6",
+    "WorkingReplacementModels": [],
+    "WorkingReplacementsMeshParts": []
+  }
+}

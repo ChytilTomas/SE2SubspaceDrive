@@ -1,0 +1,27 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "eb548712-a5ee-4816-88fc-363be4ca2a27",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "e0c2ea5c-c4b2-577b-8292-b9385b2e5208",
+      "UIData": {
+        "Name": "Compact Subspace Field Generator",
+        "Icon": "{G}98426715-3a5c-5821-a78b-f030c779951f"
+      },
+      "BlockKind": "7e36589c-442d-5987-bbbf-fc19643dbbe6",
+      "ConsumedResource": {
+        "Amount": 0
+      },
+      "Recipe": "51eae32f-16da-55c1-bd06-6018f536c1ce",
+      "Density": "afa6fd36-c87b-5d8b-a3c3-658def5d64bf"
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinition",
+    "PriorityOverride": false
+  }
+}

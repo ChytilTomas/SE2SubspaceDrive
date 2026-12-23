@@ -1,0 +1,80 @@
+{
+  "$Bundles": {
+    "Game2": "2.0.1.2878",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.2878"
+  },
+  "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "e549232e-0ab3-56da-8090-41f34e326ee5",
+    "TagSlots": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "ResourceContainerComponent",
+          "$Value": "591d2c4e-9c3e-4a46-8a6a-da2ab112e9df"
+        },
+        {
+          "$Key": "BlockDestructionExplosionComponent",
+          "$Value": "0c3f0524-f8c4-42ee-b468-e721f179d7ab"
+        }
+      ]
+    },
+    "Components": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+        "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+        "d358358e-30b3-484a-b8b8-2e5568c7298b",
+        "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
+        "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+        "53b4b38e-fc40-4e82-930e-f0b5b1319812",
+        "591d2c4e-9c3e-4a46-8a6a-da2ab112e9df",
+        "0c3f0524-f8c4-42ee-b468-e721f179d7ab"
+      ],
+      "Changed": [
+        {
+          "Kind": "Update",
+          "Index": 2,
+          "Value": {
+            "Definition": "b4382873-d76d-5684-b62f-26f7da0371a8"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 3,
+          "Value": {
+            "Definition": "2d04118e-ea8e-5df6-ac28-16d895a77480"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 4,
+          "Value": {
+            "Definition": "e0c2ea5c-c4b2-577b-8292-b9385b2e5208"
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 6,
+          "Value": {
+            "Definition": "292c0228-c36c-55e0-8b24-4d47e81e8ca6",
+            "Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.ResourceDistribution.Resources.ResourceContainerComponent"
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 7,
+          "Value": {
+            "Definition": "e5da968c-01c3-5e8d-9e3d-15f85de5bec7",
+            "Type": "Game2:Keen.Game2.Simulation.GameSystems.Explosions.ResourceContainerBlockDestructionExplosionComponent"
+          }
+        }
+      ],
+      "Removed": [
+        "c232d09e-aa3a-490a-85e2-caa6094b4fa6"
+      ]
+    }
+  }
+}

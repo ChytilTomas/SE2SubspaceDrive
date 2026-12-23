@@ -37,6 +37,9 @@ public class ChargePersistenceTests
     [InlineData(0, Standard, StandardRef)]
     [InlineData(2718.5, Standard, StandardRef)]
     [InlineData(6000, Standard, StandardRef)]
+    [InlineData(0, 500, SubspaceSettings.CompactSavedReferenceSC)]
+    [InlineData(123.4, 500, SubspaceSettings.CompactSavedReferenceSC)]
+    [InlineData(500, 500, SubspaceSettings.CompactSavedReferenceSC)]
     [InlineData(0, Capital, CapitalRef)]
     [InlineData(729.166, Capital, CapitalRef)]       // the ship's Capital of 19 Dec
     [InlineData(12345.678, Capital, CapitalRef)]

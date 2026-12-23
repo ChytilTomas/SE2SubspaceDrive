@@ -1,0 +1,214 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.0.1.4511"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Models.ModelAssetData",
+  "$Value": {
+    "MaterialAssignments": [
+      {
+        "MaterialName": "GenAdvMetalC",
+        "MaterialReference": "29b4a706-bd4d-5c31-b8bb-2c73a3e7d7b8"
+      },
+      {
+        "MaterialName": "GenGunmetal",
+        "MaterialReference": "71c65404-b941-5ab4-8320-d424f869b88a"
+      },
+      {
+        "MaterialName": "GenAdvMetalB",
+        "MaterialReference": "069fd6a4-28c9-5003-a9ef-824c41aa9316"
+      },
+      {
+        "MaterialName": "GenCopperWound",
+        "MaterialReference": "cfc27bc3-07c6-5e67-8f5a-67327fe99e09"
+      },
+      {
+        "MaterialName": "GenAdvMetal",
+        "MaterialReference": "a7f30220-21bf-502e-8d18-fc2f8bd2a7c3"
+      },
+      {
+        "MaterialName": "GenPaint",
+        "MaterialReference": "610188ed-e1f0-53e3-8639-5be86f6d979c"
+      },
+      {
+        "MaterialName": "GenSteel",
+        "MaterialReference": "ce6abcef-36b7-5e1d-929f-1471569456cd"
+      },
+      {
+        "MaterialName": "SubspaceStatus",
+        "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
+      },
+      {
+        "MaterialName": "GenAdvMetal_Subpart",
+        "MaterialReference": "a7f30220-21bf-502e-8d18-fc2f8bd2a7c3"
+      },
+      {
+        "MaterialName": "GenCopperWound_Subpart",
+        "MaterialReference": "cfc27bc3-07c6-5e67-8f5a-67327fe99e09"
+      },
+      {
+        "MaterialName": "SubspaceRing1_Subpart",
+        "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
+      },
+      {
+        "MaterialName": "SubspaceRing2_Subpart",
+        "MaterialReference": "d2648963-ef2b-442d-af7b-ee3d79dad677"
+      },
+      {
+        "MaterialName": "PaintedMetalColorable",
+        "MaterialReference": "be89c5c3-25ce-42e9-93f9-72ba32c3d8a7"
+      }
+    ],
+    "MaterialStateOverrides": [],
+    "GeometryAssets": [
+      {
+        "AssetReference": "{G}01c5ba80-0719-5680-b743-20532c1cc182",
+        "UsedMaterials": [
+          "GenAdvMetalC",
+          "GenGunmetal",
+          "GenAdvMetalB",
+          "GenCopperWound",
+          "GenAdvMetal",
+          "GenPaint",
+          "GenSteel",
+          "SubspaceStatus",
+          "GenAdvMetal_Subpart",
+          "GenCopperWound_Subpart",
+          "SubspaceRing1_Subpart",
+          "SubspaceRing2_Subpart"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0.125,
+            "Y": 0.125,
+            "Z": 0.125
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}52e32767-1cc8-5db9-b1c6-50ebbeb40d93",
+        "UsedMaterials": [
+          "GenAdvMetalC",
+          "GenAdvMetalB",
+          "GenCopperWound",
+          "GenGunmetal",
+          "GenAdvMetal",
+          "GenPaint",
+          "GenSteel",
+          "SubspaceStatus",
+          "GenAdvMetal_Subpart",
+          "GenCopperWound_Subpart",
+          "SubspaceRing1_Subpart",
+          "SubspaceRing2_Subpart"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}9f3d541a-2ade-5a17-896a-0304a1ad3d03",
+        "UsedMaterials": [
+          "GenAdvMetalC",
+          "GenAdvMetalB",
+          "GenCopperWound",
+          "GenGunmetal",
+          "GenAdvMetal",
+          "GenPaint",
+          "GenSteel",
+          "SubspaceStatus",
+          "GenAdvMetal_Subpart"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}127ba93e-227f-50cd-a5b3-a82a87287947",
+        "UsedMaterials": [
+          "GenAdvMetalC",
+          "GenAdvMetalB",
+          "GenAdvMetal",
+          "GenAdvMetal_Subpart"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      },
+      {
+        "AssetReference": "{G}077fe89d-9480-50fd-8375-f1156b722cb6",
+        "UsedMaterials": [
+          "PaintedMetalColorable"
+        ],
+        "Transformations": {
+          "Translation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Rotation": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0
+          },
+          "Scale": 1
+        }
+      }
+    ],
+    "SnapToGrid": false,
+    "SuggestedModelSize": null,
+    "CollisionShapesAsset": {
+      "AssetReference": "{G}a77723a2-e83d-5036-9aee-356a94e734c4",
+      "GroupsByFracture": [
+        {
+          "FractureId": "Fracture_01",
+          "ModelGroups": [
+            "Fracture_01"
+          ]
+        },
+        {
+          "FractureId": "Fracture_02",
+          "ModelGroups": [
+            "Fracture_02"
+          ]
+        }
+      ],
+      "GeneratePreciseCollider": true
+    }
+  }
+}

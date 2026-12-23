@@ -18,48 +18,45 @@ using SE2Core;
 namespace SE2SubspaceDrive.Game;
 
 /// <summary>
-/// Sound of the Subspace Generator blocks (audio/generator_*.wav; rules in <see cref="GeneratorAudioModel"/>).
+/// Sound of the Subspace Generator blocks (audio/generator_*.wav; levels in <see cref="GeneratorAudioModel"/>, timing in
+/// <see cref="GeneratorSequence"/>, channels in <see cref="GeneratorVoice"/>).
 ///
-/// Three primary sounds: a start-up (electrical activation, mechanical spin-up), a charging hum with a subtle mechanical resonance
-/// (a loop, quiet while the block only idles) and a shut-down (spin-down). Everything follows the block's replicated Working state,
-/// the same state that lights the native core particles and turns the native ring subparts, so the sounds start and stop with what
-/// is seen; whether the hum is the charging one comes from the server (<see cref="Publish"/>). Charging is suspended during warp,
-/// so the hum drops to the idle level there. The sounds play through the game's SFX bus as positioned 3D sounds, so the game's
-/// volume settings and distance attenuation apply; the warp sounds are not touched.
+/// Each size has its own start-up, operating loop and shut-down. They follow the block's replicated Working state on the same clock as
+/// the singularity in it, so what is heard starts, reverses and stops with what is seen. Whether the generator charges, idles or
+/// sustains a warp comes from the server (<see cref="Publish"/>) and only changes the loop's level; there is no sound per warp level.
+/// The sounds play through the game's SFX bus as positioned 3D sounds, so the game's volume settings and distance attenuation apply;
+/// the warp sounds are not touched.
 ///
-/// Client game thread only (the client scene's tick). One loop channel per generator that has a voice, at most
-/// <see cref="GeneratorAudioModel.MaxVoices"/>; further ones are silent. A loop is started once and then only driven by volume and
-/// pitch (never restarted by an update); it stops when the rings have stopped, the block leaves the scene, the session ends or
-/// the plugin stops.
+/// Client game thread only (the client scene's tick). At most <see cref="GeneratorAudioModel.MaxVoices"/> generators sound at once; the
+/// others go on silently and join when a voice frees up. The files are loaded when a generator of that size is found and freed with
+/// the session.
 /// </summary>
 internal static class GeneratorAudio
 {
-    private sealed class Emitter(Entity entity, string id, FunctionalBlockComponent block, bool capital, string key)
+    private sealed class Emitter(Entity entity, string id, FunctionalBlockComponent block, GeneratorAudioModel.Profile profile, string key, int index)
     {
         public readonly Entity Entity = entity;
         public readonly string Id = id;
         public readonly string Key = key;      // the same block in the server session (entity ids differ between sessions)
         public readonly FunctionalBlockComponent Block = block;
-        public readonly GeneratorAudioModel.Profile Profile = capital ? GeneratorAudioModel.Capital : GeneratorAudioModel.Standard;
-        public readonly bool Capital = capital;
-        public bool Seen, WasWorking;
-        public double Spin, Level;
-        public Channel Loop, Shot;
-        public GeneratorShot ShotKind;
+        public readonly GeneratorAudioModel.Profile Profile = profile;
+        public readonly GeneratorVoice Voice = new(profile, GeneratorAudioModel.Detune(index));
+        public GeneratorSequence Sequence => Voice.Sequence;
         // per frame
         public VECTOR Position;
-        public double Distance, Weight;
-        public bool Working;
+        public double Distance;
     }
 
     private static Feature _feature = null!;
     private static readonly FmodSounds Files = new(PluginFiles.Get("audio"), "bus:/SFX", spatial: true);
     private static readonly object Gate = new();
     private static readonly Dictionary<string, Emitter> Emitters = [];
-    private static Dictionary<string, GeneratorActivity>? _published;
+    private static Dictionary<string, GeneratorReport>? _published;
     private static Session? _client;
-    private static long _last = Stopwatch.GetTimestamp(), _scanned;
-    private static bool _unavailableLogged, _mismatchChecked, _scanWarned;
+    private static long _last = Stopwatch.GetTimestamp(), _scanned, _freeAt, _entered;
+    private static bool _unavailableLogged, _mismatchChecked, _scanWarned, _joined;
+    private static int _found;
+    private static double _group = 1;
 
     public static void Declare(Feature generator)
     {
@@ -71,7 +68,7 @@ internal static class GeneratorAudio
     }
 
     /// <summary>Server tick: what every generator is doing (keyed by entity id). Replaced as a whole, never edited.</summary>
-    public static void Publish(Dictionary<string, GeneratorActivity> activity)
+    public static void Publish(Dictionary<string, GeneratorReport> activity)
     {
         Volatile.Write(ref _published, activity);
     }
@@ -91,17 +88,38 @@ internal static class GeneratorAudio
         });
     }
 
-    /// <summary>Immediate silence and forget everything: world unload, session change, plugin stop.</summary>
-    public static void Stop(string why)
+    /// <summary>
+    /// Engine pump, menu included: a world that is left stops ticking before anything here would notice, so its sounds are ended from
+    /// outside, and the files are freed once they have faded.
+    /// </summary>
+    public static void CheckSession(Session? client)
+    {
+        lock (Gate)
+        {
+            if (_client != null && (!ReferenceEquals(client, _client) || _client.IsUnloading))
+                Stop("world left", 0.25f);
+            if (_client == null && _freeAt != 0 && Environment.TickCount64 >= _freeAt)
+            {
+                _freeAt = 0;
+                Log.Write($"Generator audio: {Files.Unload()} sound files freed");
+            }
+        }
+    }
+
+    /// <summary>Silence and forget everything: world left, feature off, plugin stop.</summary>
+    public static void Stop(string why, float fade = 0)
     {
         lock (Gate)
         {
             if (Emitters.Count == 0 && _client == null)
                 return;
             foreach (var e in Emitters.Values)
-                Silence(e, 0);
+                e.Voice.Silence(fade);
             if (Emitters.Count > 0)
+            {
                 Log.Write($"Generator audio stopped ({why}): {Emitters.Count} generators released");
+                _freeAt = Environment.TickCount64 + 1000;
+            }
             Emitters.Clear();
             _client = null;
             Volatile.Write(ref _published, null);
@@ -112,19 +130,12 @@ internal static class GeneratorAudio
 
     private static void Update(Session client)
     {
-        if (client.IsUnloading)
+        if (client.IsUnloading || !ReferenceEquals(client, _client))
         {
-            Stop("session unloading");
-            return;
-        }
-        if (!ReferenceEquals(client, _client))
-        {
-            foreach (var e in Emitters.Values)
-                Silence(e, 0);
-            Emitters.Clear();
-            _client = client;
-            _scanned = 0;
-            _mismatchChecked = false;
+            Stop("world left", 0.25f);
+            if (client.IsUnloading)
+                return;
+            (_client, _scanned, _mismatchChecked, _joined, _group, _entered) = (client, 0, false, false, 1, Stopwatch.GetTimestamp());
         }
 
         long now = Stopwatch.GetTimestamp();
@@ -135,80 +146,46 @@ internal static class GeneratorAudio
             _scanned = now;
             Scan(client);
         }
-        float master = Hooks.CurrentWarpSettings.GeneratorVolume;
         if (Emitters.Count == 0)
             return;
-        if (master <= 0 || Singleton<VRageCore>.Instance.Engine.Get<AudioEngineComponent>() is not { IsLoaded: true } || !TryListener(out var listener))
-        {
-            ReleaseAll();
-            return;
-        }
-
         bool paused = client.Get<IGameTime>().DeltaTime <= TimeSpan.Zero;
         var published = Volatile.Read(ref _published);
-        var dead = new List<string>();
-        double weights = 0;
+        List<string>? dead = null;
         foreach (var e in Emitters.Values)
         {
             if (!SubspaceGenerator.Alive(e.Entity) || !client.IsEntityInScene(e.Entity))   // B8: a ground block's data goes first
-            {
-                dead.Add(e.Id);
-                continue;
-            }
-            bool working = e.Block.Working;
-            if (!e.Seen)
-            {
-                // First sight (world load, block placed, coming into the scene): the state is joined, never announced.
-                e.Seen = true;
-                e.WasWorking = working;
-                e.Spin = working ? 1 : 0;
-                e.Level = working ? GeneratorAudioModel.IdleLevel : 0;
-            }
-            e.Working = working;
+                (dead ??= []).Add(e.Id);
+            else
+                e.Sequence.Step(paused ? 0 : dt, e.Block.Working, Report(published, e.Key).Activity);
+        }
+        dead?.ForEach(id => Remove(id, "left the scene"));
+
+        float master = Hooks.CurrentWarpSettings.GeneratorVolume;
+        if (master <= 0 || Singleton<VRageCore>.Instance.Engine.Get<AudioEngineComponent>() is not { IsLoaded: true } || !TryListener(out var listener))
+        {
+            foreach (var e in Emitters.Values)
+                e.Voice.Silence(0.2f);
+            return;
+        }
+        double weights = 0;
+        foreach (var e in Emitters.Values)
+        {
             var rel = WorldTransform.GetRelativeTransform(e.Entity.Data.GetWorldTransform(), listener);
             e.Position = new VECTOR { x = (float)rel.Position.X, y = (float)rel.Position.Y, z = (float)rel.Position.Z };
             e.Distance = rel.Position.Length();
-            e.Weight = working || e.Spin > 0 ? GeneratorAudioModel.Weight(e.Distance, e.Profile.MaxDistance) : 0;
-            weights += e.Weight;
+            weights += e.Sequence.Audible ? GeneratorAudioModel.Weight(e.Distance, e.Profile.MaxDistance) : 0;
         }
-        foreach (string id in dead)
-        {
-            Silence(Emitters[id], 0.15f);
-            Emitters.Remove(id);
-            Log.Write($"Generator audio: block {id} left the scene, its sound faded out");
-        }
-        double group = GeneratorAudioModel.GroupGain(weights);
+        _group += (GeneratorAudioModel.GroupGain(weights) - _group) * (1 - Math.Exp(-dt / 0.4));    // a generator joining does not duck the others at once
 
-        // Loop voices: the nearest few of the generators that are working or still spinning down.
-        var live = Emitters.Values.Where(e => e.Working || e.Spin > 0).ToList();
-        var chosen = new HashSet<Emitter>(GeneratorAudioModel.ChooseVoices(
-            live.Select(e => (e.Distance, (double)e.Profile.MaxDistance, FmodSounds.Playing(e.Loop))).ToList()).Select(i => live[i]));
-
+        // The nearest few of those that have something to say.
+        var live = Emitters.Values.Where(e => e.Sequence.Audible).ToList();
+        var chosen = GeneratorAudioModel.ChooseVoices(live.Select(e => (e.Distance, (double)e.Profile.MaxDistance, e.Voice.Playing)).ToList()).Select(i => live[i]).ToHashSet();
         foreach (var e in Emitters.Values)
         {
-            var activity = !e.Working ? GeneratorActivity.Off
-                : published != null && published.TryGetValue(e.Key, out var a) && a == GeneratorActivity.Charging ? GeneratorActivity.Charging
-                : GeneratorActivity.Idle;
-            var shot = GeneratorAudioModel.Edge(e.WasWorking, e.Working, e.Spin);
-            e.WasWorking = e.Working;
-            if (!paused)
-            {
-                e.Spin = GeneratorAudioModel.Spin(e.Spin, e.Working, dt);
-                e.Level += (GeneratorAudioModel.Target(activity) - e.Level) * (1 - Math.Exp(-dt / 0.7));
-            }
-            if (shot != GeneratorShot.None)
-                StartShot(e, shot, master, group);
-            Drive(e, chosen.Contains(e), master, group, paused);
-            if (e.Shot.hasHandle())
-            {
-                if (FmodSounds.Playing(e.Shot))
-                {
-                    FmodSounds.Move(e.Shot, e.Position);
-                    e.Shot.setPaused(paused);
-                }
-                else
-                    e.Shot = default;
-            }
+            if (!chosen.Contains(e))
+                e.Voice.Silence(0.3f);
+            else if (e.Voice.Drive(Files, (float)(master * e.Profile.Volume * _group), e.Position, paused) is var started and not GeneratorShot.None)
+                Log.Write($"Generator audio: {started} of block {e.Id} ({e.Profile.Name}, from {e.Sequence.ShotAt:F1} s, {e.Distance:F0} m, group gain {_group:F2})");
         }
         if (!_mismatchChecked && published != null && Emitters.Count > 0)
         {
@@ -219,85 +196,14 @@ internal static class GeneratorAudio
         }
     }
 
-    private static void StartShot(Emitter e, GeneratorShot kind, float master, double group)
-    {
-        // A reversal cuts the other sound short; a sound is only started when it can be heard.
-        if (FmodSounds.Playing(e.Shot))
-            FmodSounds.FadeOut(e.Shot, 0.2f);
-        e.Shot = default;
-        if (e.Distance >= e.Profile.MaxDistance)
-            return;
-        int sounding = Emitters.Values.Count(o => o != e && FmodSounds.Playing(o.Shot));
-        if (sounding >= GeneratorAudioModel.MaxVoices)
-            return;
-        string name = kind == GeneratorShot.Startup ? "generator_startup" : "generator_shutdown";
-        e.Shot = Files.PlaySpatial(name, (float)(master * e.Profile.ShotVolume * group), e.Profile.Pitch, e.Position,
-            e.Profile.MinDistance, e.Profile.MaxDistance);
-        e.ShotKind = kind;
-        Log.Write($"Generator audio: {kind} of block {e.Id} ({(e.Capital ? "Capital" : "Standard")}, {e.Distance:F0} m, group gain {group:F2})");
-    }
+    private static GeneratorReport Report(Dictionary<string, GeneratorReport>? published, string key) =>
+        published != null && published.TryGetValue(key, out var r) ? r : new(GeneratorActivity.Idle, false);
 
-    private static void Drive(Emitter e, bool voice, float master, double group, bool paused)
+    private static void Remove(string id, string why)
     {
-        double gain = GeneratorAudioModel.LoopGain(e.Level, e.Spin);
-        bool playing = FmodSounds.Playing(e.Loop);
-        if (!voice)
-        {
-            // Out of range, or beaten to a voice by nearer generators: a short fade; a hum that has already died just stops.
-            if (playing)
-            {
-                if (gain < 0.0005)
-                    FmodSounds.Stop(ref e.Loop);
-                else
-                    FmodSounds.FadeOut(e.Loop, 0.3f);
-            }
-            e.Loop = default;
-            return;
-        }
-        if (gain < 0.0005 && !e.Working)
-        {
-            FmodSounds.Stop(ref e.Loop);     // the rings have stopped and the hum has died with them: completely silent
-            return;
-        }
-        float volume = (float)(master * e.Profile.LoopVolume * group * gain);
-        float pitch = (float)GeneratorAudioModel.LoopPitch(e.Profile.Pitch, e.Spin);
-        if (!playing)
-        {
-            if (volume < 0.0005f)
-                return;
-            // Started part-way through, so the generators of one ship do not hum in phase.
-            e.Loop = Files.PlaySpatial("generator_charge_loop", volume, pitch, e.Position, e.Profile.MinDistance, e.Profile.MaxDistance,
-                Random.Shared.NextSingle());
-        }
-        else
-        {
-            e.Loop.setVolume(volume);
-            e.Loop.setPitch(pitch);
-            FmodSounds.Move(e.Loop, e.Position);
-        }
-        if (e.Loop.hasHandle())
-            e.Loop.setPaused(paused);
-    }
-
-    private static void ReleaseAll()
-    {
-        foreach (var e in Emitters.Values)
-            Silence(e, 0.2f);
-    }
-
-    private static void Silence(Emitter e, float fade)
-    {
-        if (fade > 0)
-        {
-            FmodSounds.FadeOut(e.Loop, fade);
-            FmodSounds.FadeOut(e.Shot, fade);
-        }
-        else
-        {
-            FmodSounds.Stop(ref e.Loop);
-            FmodSounds.Stop(ref e.Shot);
-        }
-        e.Loop = e.Shot = default;
+        Emitters[id].Voice.Silence(0.35f);
+        Emitters.Remove(id);
+        Log.Write($"Generator audio: block {id} {why}, its sound faded out");
     }
 
     // ---- generators on the client ----------------------------------------------------------------------------------
@@ -317,11 +223,8 @@ internal static class GeneratorAudio
             }
         }
         foreach (string id in Emitters.Keys.Where(id => !seen.Contains(id)).ToList())
-        {
-            Silence(Emitters[id], 0.15f);
-            Emitters.Remove(id);
-            Log.Write($"Generator audio: block {id} gone from the client scene");
-        }
+            Remove(id, "gone from the client scene");
+        _joined |= Emitters.Count > 0 || Stopwatch.GetElapsedTime(_entered).TotalSeconds > 5;      // the world is up: what appears from here on was placed
     }
 
     private static int ScanType<T>(Session client, HashSet<string> seen) where T : Component
@@ -337,9 +240,16 @@ internal static class GeneratorAudio
             seen.Add(id);
             if (Emitters.ContainsKey(id))
                 continue;
-            bool capital = block.Definition.Guid == SubspaceGenerator.CapitalBlockGuid;
-            Emitters[id] = new Emitter(entity, id, functional, capital, SubspaceGenerator.AudioKey(block));
-            Log.Write($"Generator audio: block {id} found on the client ({(capital ? "Capital" : "Standard")})");
+            var profile = SubspaceGenerator.IsCapital(block.Definition.Guid) ? GeneratorAudioModel.Capital
+                : block.Definition.Guid == SubspaceGenerator.CompactBlockGuid ? GeneratorAudioModel.Compact : GeneratorAudioModel.Standard;
+            var e = Emitters[id] = new Emitter(entity, id, functional, profile, SubspaceGenerator.AudioKey(block), _found++);
+            // Running when the world came up, or running for a while where the player only now arrives: joined. Placed or repaired now: it starts.
+            var report = Report(Volatile.Read(ref _published), e.Key);
+            bool join = functional.Working && (!_joined || report.Settled);
+            if (join)
+                e.Sequence.Join(report.Activity);
+            Files.Preload(GeneratorVoice.Files(profile));
+            Log.Write($"Generator audio: block {id} found on the client ({profile.Name}, working={functional.Working}{(join ? ", joined" : "")})");
             _mismatchChecked = false;
         }
         return found;

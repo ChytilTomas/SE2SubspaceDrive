@@ -7,6 +7,16 @@
   "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
   "$Value": {
     "Guid": "d5a92d49-76ac-5107-b431-fe263e824c03",
+    "TagSlots": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "BlockExplosionEffectComponent",
+          "$Value": "b8d72b8c-a76a-4beb-8208-0ace5192750f"
+        }
+      ]
+    },
     "Components": {
       "$DeltaEncoded": true,
       "Keys": [
@@ -20,7 +30,8 @@
         "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
         "15b03c91-198a-459a-9713-a04182db2663",
         "d2d6eded-8753-4fdb-809f-6daeefaa4dbf",
-        "53b4b38e-fc40-4e82-930e-f0b5b1319812"
+        "53b4b38e-fc40-4e82-930e-f0b5b1319812",
+        "b8d72b8c-a76a-4beb-8208-0ace5192750f"
       ],
       "Changed": [
         {
@@ -63,6 +74,14 @@
           "Index": 9,
           "Value": {
             "Definition": "ea96fa35-f54d-519c-84ce-e7ba1c18f304"
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 11,
+          "Value": {
+            "Definition": "194f44be-9b09-5146-a68c-0af49e2edd5d",
+            "Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.BlockExplosionEffectComponent"
           }
         }
       ],

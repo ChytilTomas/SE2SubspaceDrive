@@ -41,8 +41,13 @@ internal static class SubspaceGenerator
     /// <summary>Phase 7A: the 5 m Capital variant (PowerableBlockDefinition of <c>SubspaceFieldGeneratorCapital</c>).</summary>
     internal static readonly Guid CapitalBlockGuid = new("63eb4ca3-1992-51f9-8168-91e92cdb28dd");
 
+    /// <summary>The 1.5 m Integrated Axial Cartridge (PowerableBlockDefinition of <c>SubspaceFieldGeneratorCompact</c>).</summary>
+    internal static readonly Guid CompactBlockGuid = new("e0c2ea5c-c4b2-577b-8292-b9385b2e5208");
+
     /// <summary>True for every generator size; capacity and charge rate come from each block's container definition.</summary>
-    internal static bool IsGenerator(Guid definition) => definition == BlockGuid || definition == CapitalBlockGuid;
+    internal static bool IsGenerator(Guid definition) => definition == BlockGuid || definition == CompactBlockGuid || IsCapital(definition);
+
+    internal static bool IsCapital(Guid definition) => definition == CapitalBlockGuid;
 
     /// <summary>
     /// The same generator block in the server and the client session (entity ids differ between them): its definition and its
@@ -57,10 +62,12 @@ internal static class SubspaceGenerator
     /// <summary>The generator's <c>ResourceContainerDefinition</c>; the terminal detail model carries it, which tells a generator's page from a battery's.</summary>
     private static readonly Guid ContainerGuid = new("87dcf34a-c842-574c-ac75-99f73e22fb81");
     private static readonly Guid CapitalContainerGuid = new("fc998238-b4a9-5ed8-97e1-aa74258e3cb8");
+    private static readonly Guid CompactContainerGuid = new("292c0228-c36c-55e0-8b24-4d47e81e8ca6");
     /// <summary>The saved-charge reference capacity (SC) of a generator container definition, or null for any other container.</summary>
     internal static double? SavedReferenceSC(Guid containerDefinition) =>
         containerDefinition == ContainerGuid ? SubspaceSettings.StandardSavedReferenceSC
-        : containerDefinition == CapitalContainerGuid ? SubspaceSettings.CapitalSavedReferenceSC : null;
+        : containerDefinition == CapitalContainerGuid ? SubspaceSettings.CapitalSavedReferenceSC
+        : containerDefinition == CompactContainerGuid ? SubspaceSettings.CompactSavedReferenceSC : null;
 
     private const string DetailModel = "Keen.Game2.Simulation.StreamedUI.Terminal.ControlPanel.BlockDetails.ResourceContainerBlockDetailModel";
     private static FieldInfo? _detailDefinition;
@@ -68,7 +75,7 @@ internal static class SubspaceGenerator
 
     public static Feature Generator = null!;
     private static readonly ConditionalWeakTable<Session, ServerState> States = new();
-    private const int ScanTicks = 60, LogTicks = 600, AudioTicks = 6;
+    private const int ScanTicks = 60, LogTicks = 600, AudioTicks = 6, SettledTicks = 180;
 
     private sealed class Tracked(ResourceContainerComponent container, string id)
     {
@@ -76,6 +83,7 @@ internal static class SubspaceGenerator
         public readonly string Id = id;
         public double Last = (double)container.CurrentChargeValue;
         public int Coerced, Discharges, Drops;
+        public long WorkingSince;                           // tick, 0 while not working (block sounds)
         public readonly GeneratorAccess Access = new();   // B7: unreadable while its resource data is closed (block being removed)
         public bool Unreadable => Access.Unreadable;
         public double EpisodeMaxMs;                         // this hook's worst tick while the generator was unreadable
@@ -118,7 +126,8 @@ internal static class SubspaceGenerator
             f.Postfix(typeof(Scene), nameof(Scene.Tick), typeof(SubspaceGenerator), nameof(AfterSceneTick), args: [typeof(bool)]);
         });
         GeneratorAudio.Declare(Generator);
-        GeneratorCore.Declare(Generator);
+        GeneratorSingularity.Declare(Generator);
+        GeneratorDamage.Declare(Generator);
     }
 
     // ---- terminal: a generator has no mode control -------------------------------------------------------------------
@@ -130,7 +139,7 @@ internal static class SubspaceGenerator
         try
         {
             if (member.MemberInfo?.Name != "Mode" || member.Manipulator.Instance is not ResourceContainerBlockDetailModel model
-                || _detailDefinition?.GetValue(model) is not ResourceContainerDefinition { } definition || definition.Guid != ContainerGuid && definition.Guid != CapitalContainerGuid)
+                || _detailDefinition?.GetValue(model) is not ResourceContainerDefinition { } definition || SavedReferenceSC(definition.Guid) == null)
                 return true;
             if (Interlocked.Increment(ref _offers) <= 3)
                 Log.Write("subspace.generator terminal: mode control hidden");
@@ -186,6 +195,8 @@ internal static class SubspaceGenerator
             if (Sessions.Client is { } client && client.Scene == __instance)
             {
                 GeneratorAudio.UpdateClient(client);     // the block sounds: client scene tick
+                GeneratorSingularity.UpdateClient(client);
+                GeneratorDamage.ClientTick(client);
                 return;
             }
             var server = Sessions.Server;
@@ -311,7 +322,7 @@ internal static class SubspaceGenerator
                 return;
             double items = d.Items.Sum(i => (double)i.Amount * (double)i.Item.MassPerUnit);
             Log.Write(string.Create(CultureInfo.InvariantCulture,
-                $"subspace.generator definition {(d.Guid == CapitalBlockGuid ? "Capital" : "Standard")} mass={d.Mass:F1}kg density={d.Density?.MassCurveModifier.ToString(CultureInfo.InvariantCulture) ?? "none"} " +
+                $"subspace.generator definition {(d.Guid == CapitalBlockGuid ? "Capital" : d.Guid == BlockGuid ? "Standard" : "Compact")} mass={d.Mass:F1}kg density={d.Density?.MassCurveModifier.ToString(CultureInfo.InvariantCulture) ?? "none"} " +
                 $"capacity={(double)container.MaxChargeValue / SubspaceSettings.KilowattSecondsPerSC:F0}SC charge={(double)container.ResourceEntity.GetReadPtr<ResourceContainerComponent.ResourceContainerData>().Definition.Value.MaxChargingRate / 1000:F1}MW " +
                 $"recipe=[{string.Join(" ", d.Items.Select(i => $"{i.Item.Guid}x{(double)i.Amount:F0}"))}] recipeMass={items:F0}kg"));
         }
@@ -397,7 +408,8 @@ internal static class SubspaceGenerator
     /// <summary>What each generator is doing, for the block sounds on the client (a few times a second: the sounds smooth it).</summary>
     private static void PublishAudio(Session server, ServerState state)
     {
-        var activity = new Dictionary<string, GeneratorActivity>(state.Generators.Count);
+        var activity = new Dictionary<string, GeneratorReport>(state.Generators.Count);
+        var core = new Dictionary<string, SingularityModel.Input>(state.Generators.Count);
         foreach (var g in state.Generators.Values)
         {
             try
@@ -407,8 +419,14 @@ internal static class SubspaceGenerator
                     continue;
                 if (c.Entity.TryGet<CubeBlockComponent>() is not { } block)
                     continue;
-                activity[AudioKey(block)] = GeneratorAudioModel.Classify(c.Entity.TryGet<FunctionalBlockComponent>()?.Working == true,
-                    SubspaceEnergy.Suspended(g.Id), (double)c.CurrentChargeValue, (double)c.MaxChargeValue, (double)c.CurrentChargeFlowRate);
+                string key = AudioKey(block);
+                bool working = c.Entity.TryGet<FunctionalBlockComponent>()?.Working == true;
+                g.WorkingSince = !working ? 0 : g.WorkingSince == 0 ? state.Ticks : g.WorkingSince;
+                activity[key] = new(GeneratorAudioModel.Classify(working,
+                    SubspaceEnergy.Suspended(g.Id), (double)c.CurrentChargeValue, (double)c.MaxChargeValue, (double)c.CurrentChargeFlowRate),
+                    working && state.Ticks - g.WorkingSince >= SettledTicks);
+                core[key] = new((float)Math.Clamp((double)c.CurrentChargeValue / Math.Max((double)c.MaxChargeValue, 1e-6), 0, 1),
+                    activity[key].Activity == GeneratorActivity.Charging, SubspaceEnergy.Suspended(g.Id));
             }
             catch (Exception ex) when (ex is NullReferenceException or ObjectDisposedException or InvalidOperationException)
             {
@@ -416,6 +434,7 @@ internal static class SubspaceGenerator
             }
         }
         GeneratorAudio.Publish(activity);
+        GeneratorSingularity.Publish(core);
     }
 
     private static void Report(Session server, ServerState state)

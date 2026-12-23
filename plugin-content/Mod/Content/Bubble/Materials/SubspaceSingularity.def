@@ -1,0 +1,42 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Render.Materials.Templates.SafeZoneFieldMaterialDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "51e18372-b3b3-54e8-afc9-5dff208ab0e1",
+    "DefaultState": "74f63481-21bc-5151-bb9f-3420b8fe7456",
+    "PinTextures": false,
+    "CustomTexelDensity": null,
+    "OpacityTexture": "{G}437471ad-a81d-5507-ac28-cde017c88fc4",
+    "NormalRoughnessTexture": "{G}927335db-1219-5755-9e13-9918fe7a141c",
+    "OpacityTextureFar": null,
+    "NormalRoughnessTextureFar": null,
+    "RefractiveIndex": 1,
+    "EmissivityStrength": 1.5,
+    "CollisionHighlightDistance": 0.1,
+    "HighlightStrength": 0,
+    "HighlightFalloffPower": 1,
+    "AnimationSpeed": {
+      "X": 0,
+      "Y": 0
+    },
+    "AnimationSpeedFar": {
+      "X": 0,
+      "Y": 0
+    },
+    "UVScale": {
+      "X": 1,
+      "Y": 1
+    },
+    "UVScaleFar": {
+      "X": 1,
+      "Y": 1
+    },
+    "EdgeSmoothness": 0.1,
+    "TransitionCloseDistance": 0,
+    "TransitionFarDistance": 0
+  }
+}

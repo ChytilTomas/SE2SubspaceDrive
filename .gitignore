@@ -13,3 +13,8 @@ __pycache__/
 
 # Extracted vanilla game textures (reference only, not redistributable)
 planning/block-textures/
+
+planning/previews/**/*.mp4
+
+# Generator sound proposals: regenerate with tools/make-generator-audio-concepts.py
+planning/previews/generator-audio-concepts/**/*.wav

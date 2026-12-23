@@ -39,7 +39,7 @@
     "OrderLayer": "None",
     "OrderLayerOffset": 0,
     "Blend": "Disable",
-    "Flags": "StateZReadEnabled, PassTransparent",
+    "Flags": "PassTransparent",
     "Options": [],
     "DebugViews": []
   }

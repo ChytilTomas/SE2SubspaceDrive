@@ -16,6 +16,7 @@
   <ItemGroup>
     <Reference Include="VRage.Library"><HintPath>$(Game2Dir)\VRage.Library.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="VRage.DCS"><HintPath>$(Game2Dir)\VRage.DCS.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Audio"><HintPath>$(Game2Dir)\VRage.Audio.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="VRage.Core.Game"><HintPath>$(Game2Dir)\VRage.Core.Game.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 
